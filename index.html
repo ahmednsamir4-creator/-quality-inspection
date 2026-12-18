@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quality Inspection</title>
+<meta name="theme-color" content="#0a7d8c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+:root{--bg:#eef3f5;--card:#fff;--tx:#10242b;--mu:#566b75;--bd:#d6e1e6;--pr:#0a7d8c;--prt:#fff;--ok:#1f8a4c;--no:#c93a3a;--pu:#b8720a;--soft:#e3f0f3;--sh:0 1px 2px rgba(16,36,43,.06),0 6px 18px rgba(16,36,43,.05);--hero1:#08414d;--hero2:#0a7d8c;--herotx:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c161a;--card:#142329;--tx:#e6eff2;--mu:#93a8b1;--bd:#26393f;--pr:#2db4c6;--prt:#06232a;--ok:#4cc27f;--no:#ef6b6b;--pu:#e8a84a;--soft:#1a2f36;--sh:none;--hero1:#0a2e36;--hero2:#0d4a56;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c161a;--card:#142329;--tx:#e6eff2;--mu:#93a8b1;--bd:#26393f;--pr:#2db4c6;--prt:#06232a;--ok:#4cc27f;--no:#ef6b6b;--pu:#e8a84a;--soft:#1a2f36;--sh:none;--hero1:#0a2e36;--hero2:#0d4a56;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Cairo,system-ui,Tahoma,Arial,sans-serif;font-size:15px;line-height:1.6;padding-bottom:calc(84px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+.w{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:var(--herotx);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 16px);padding-bottom:18px}
+.hero .w{display:flex;flex-direction:column;gap:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:21px;line-height:1.3;margin:0;font-weight:700;text-wrap:balance}
+.dt{font-size:13px;opacity:.8}
+.pill{font:inherit;font-size:13px;color:var(--herotx);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:5px 14px;cursor:pointer;min-height:34px}
+.hot{display:flex;gap:4px;background:rgba(0,0,0,.22);border-radius:12px;padding:4px}
+.hot button{flex:1;font:inherit;font-weight:600;color:var(--herotx);background:transparent;border:0;border-radius:9px;padding:8px 10px;min-height:40px;cursor:pointer}
+.hot button.on{background:#fff;color:#08414d}
+#who{font-size:12px;opacity:.75}
+main.w{padding-top:14px;padding-bottom:8px}
+main>div{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;box-shadow:var(--sh);min-width:0}
+.card>b,.card .top>b{font-size:16px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;margin-top:10px;scrollbar-width:thin}
+.chips button{flex:none}
+.seg button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:8px 14px;border-radius:10px;cursor:pointer;min-height:44px}
+.chips button{min-height:38px;padding:6px 12px;font-size:13px}
+.seg.chips button.on{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
+.btn.p{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:700}
+.btn.s{padding:4px 12px;font-size:13px;min-height:36px}
+:focus-visible{outline:2px solid var(--pr);outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
+input[type=text],input[type=date],input[type=search],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);min-height:44px}
+input[type=file]{width:100%;font:inherit;font-size:14px;color:var(--mu)}
+textarea{min-height:84px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.st{display:flex;gap:6px;flex-wrap:wrap}
+.st label{margin:0;font-weight:400;border:1px solid var(--bd);border-radius:10px;padding:8px 12px;cursor:pointer;min-height:40px;display:flex;align-items:center;background:var(--bg)}
+.st label:has(input:checked){border-color:var(--pr);background:var(--soft);font-weight:600}
+.st input{margin-inline-end:6px;accent-color:var(--pr);width:16px;height:16px}
+.pvw{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px}
+.stat div{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:8px;text-align:center;font-size:12px;color:var(--mu)}
+.stat b{display:block;font-size:20px;color:var(--tx);font-variant-numeric:tabular-nums}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.6fr);gap:8px;margin-top:10px}
+.it{display:flex;flex-direction:column;gap:10px;margin-top:12px;border-top:1px solid var(--bd);padding-top:12px}
+.it img{width:100%;height:auto;max-height:380px;object-fit:cover;border-radius:12px;cursor:zoom-in}
+.it .m{flex:1;min-width:0;overflow-wrap:anywhere}
+.ph{display:flex;flex-wrap:wrap;gap:6px}.ph img{width:calc(50% - 3px);height:150px;object-fit:cover}.ph.one img{width:100%;height:auto;max-height:380px}
+.tag{display:inline-block;font-size:12px;padding:1px 10px;border-radius:99px;color:#fff;margin-inline-end:6px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--mu)}
+.closed{background:var(--ok)}.open{background:var(--no)}.purch{background:var(--pu)}
+.meta{font-size:12px;color:var(--mu)}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.row select{width:auto;min-height:36px;padding:3px 8px;font-size:14px}
+.emp{text-align:center;color:var(--mu);padding:22px 8px}
+.dbar{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dbar select{width:auto;max-width:60%}
+.ovw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.ring{width:150px;height:150px;flex:none}
+.rv{fill:var(--tx);font-size:24px;font-weight:700}.rl{fill:var(--mu);font-size:9px}
+.lgs{flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px}
+.lg{display:flex;align-items:center;gap:8px;font-size:14px}
+.lg b{margin-inline-start:auto;font-size:18px;font-variant-numeric:tabular-nums}
+.att{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--bd)}
+.att>div{min-width:0;overflow-wrap:anywhere}
+.card>b+.att{margin-top:8px}
+.age{flex:none;font-size:12px;font-weight:700;color:var(--no);border:1px solid var(--no);border-radius:99px;padding:1px 10px}
+.db{display:grid;grid-template-columns:minmax(80px,34%) minmax(0,1fr) 28px;align-items:center;gap:10px;width:100%;font:inherit;color:var(--tx);background:transparent;border:0;border-top:1px solid var(--bd);padding:9px 0;cursor:pointer;text-align:start;min-height:44px}
+.card>b+.db{margin-top:8px}
+.db .dn{font-size:13px;overflow-wrap:anywhere}
+.db b{font-variant-numeric:tabular-nums;text-align:end}
+.db .dbar2{display:flex;height:12px;background:var(--soft);border-radius:6px;overflow:hidden}
+.db .dbar2 i{display:block;height:100%}
+.tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:12px;align-items:end}
+.tc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--mu)}
+.tc b{color:var(--tx);font-variant-numeric:tabular-nums}
+.tb{display:flex;flex-direction:column-reverse;height:110px;width:100%;max-width:34px;background:var(--soft);border-radius:6px;overflow:hidden}
+.tb i{display:block;width:100%}
+.keys{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--mu)}
+.keys span{display:flex;align-items:center;gap:6px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--card);border-top:1px solid var(--bd);padding:6px max(8px,env(safe-area-inset-left,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right,0px))}
+.nav button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:transparent;color:var(--mu);border-radius:12px;padding:6px 2px;min-height:52px;cursor:pointer;font-size:11px}
+.nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.on{color:var(--pr);background:var(--soft);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:8px 18px;border-radius:99px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50;max-width:90%;text-align:center}
+#toast.show{opacity:1}
+#rep{position:fixed;left:-9999px;top:0;width:794px;background:#fff;color:#111;padding:28px;font-family:Cairo,Tahoma,Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media (max-width:420px){.ring{width:130px;height:130px}.tools{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body>
+<header class="hero">
+ <div class="w">
+  <div class="top"><div><h1 id="ttl"></h1><div class="dt" id="dt"></div></div><button id="lng" class="pill" onclick="tl()"></button></div>
+  <div class="hot" id="hs"></div>
+  <div id="who"></div>
+ </div>
+</header>
+<main class="w" id="app">
+ <div id="dsh">
+  <div class="dbar"><b id="tDv"></b><select id="dpr" onchange="render()"></select></div>
+  <div class="card" id="dov"></div>
+  <div class="card" id="dat" hidden></div>
+  <div class="card" id="ddp"></div>
+  <div class="card" id="dtr"></div>
+ </div>
+ <div id="insp">
+  <div class="card" id="fm">
+   <b id="tAdd"></b>
+   <label id="lPh"></label>
+   <input type="file" accept="image/*" multiple id="ph"><div class="pvw" id="pvs"></div>
+   <label id="lCm"></label><textarea id="cm"></textarea>
+   <label id="lLo"></label><input type="text" id="lo">
+   <label id="lDe"></label><div class="st" id="de"></div>
+   <label id="lSt"></label><div class="st" id="st"></div>
+   <div id="icw" style="display:none"><label id="lIa"></label><textarea id="ica"></textarea></div>
+   <div class="row" style="margin-top:14px"><button class="btn p" onclick="add()" id="bAdd"></button><span class="meta" id="msg"></span></div>
+  </div>
+  <div class="stat" id="stat"></div>
+  <div class="card">
+   <div class="top"><b id="tLs"></b><div class="row" style="margin:0"><button class="btn s" id="bCsv" onclick="xf()"></button><button class="btn p s" onclick="pdf()" id="bPdf"></button></div></div>
+   <div class="tools"><input type="search" id="q" oninput="render()" autocomplete="off"><select id="fst" onchange="render()"></select></div>
+   <div class="seg chips" id="fs"></div>
+   <div id="ls"></div>
+  </div>
+ </div>
+ <div id="mon" style="display:none">
+  <div class="card"><b id="tMf"></b>
+   <label id="lMph"></label><input type="file" accept="image/*" multiple id="mph"><div class="pvw" id="mpvs"></div>
+   <label id="lMc"></label><textarea id="mc"></textarea>
+   <label id="lMl"></label><input type="text" id="mloc">
+   <label id="lMp"></label><div class="st" id="mdp"></div>
+   <label id="lMdt"></label><input type="date" id="mdt">
+   <label id="lMs"></label><div class="st" id="mst"></div>
+   <div id="mcw" style="display:none"><label id="lMa"></label><textarea id="mca"></textarea></div>
+   <label id="lMr"></label><div class="st" id="mrpc"></div>
+   <div class="row" style="margin-top:14px"><button class="btn p" id="bMs" onclick="addM()"></button><span class="meta" id="mfmsg"></span></div>
+  </div>
+  <div class="card" id="mrc"><b id="tMr"></b>
+   <div class="grid"><div><label id="lMo"></label><select id="mo" onchange="render()"></select></div><div><label id="lMd"></label><select id="md" onchange="render()"></select></div><div style="grid-column:1/-1"><label id="lDy"></label><select id="dy" onchange="render()"></select></div></div>
+   <div class="grid" style="margin-top:6px"><div><label id="lFr"></label><input type="date" id="df" onchange="render()"></div><div><label id="lDt"></label><input type="date" id="dtt" onchange="render()"></div></div>
+   <div class="row"><button class="btn s" id="bTd" onclick="tdy()"></button><button class="btn s" id="bCl" onclick="cdr()"></button></div>
+   <div class="meta" id="mp" style="margin-top:8px"></div>
+   <div class="row" style="margin-top:10px"><button class="btn p" onclick="mrep()" id="bMr"></button><button class="btn" id="bMcsv" onclick="xm()"></button><span class="meta" id="mmsg"></span></div></div>
+  <div class="card"><b id="tMl"></b><div class="tools"><input type="search" id="mq" oninput="render()" autocomplete="off"><select id="mfst" onchange="render()"></select></div><div id="ml"></div></div>
+ </div>
+ <div id="rcv" style="display:none">
+  <div class="card"><b id="rT"></b>
+   <label id="rlP"></label><input type="file" accept="image/*" multiple id="rph"><div class="pvw" id="rpvs"></div>
+   <label id="rlC"></label><input type="text" id="rco">
+   <label id="rlR"></label><input type="text" id="rpr">
+   <label id="rlJ"></label><textarea id="rrj"></textarea>
+   <label id="rlS"></label><input type="text" id="sgt">
+   <div class="row" style="margin-top:14px"><button class="btn p" id="rsb" onclick="addR()"></button><span class="meta" id="rmsg"></span></div>
+  </div>
+  <div class="card"><div class="top"><b id="rLs"></b><div class="row" style="margin:0"><button class="btn s" id="rCsv" onclick="xr()"></button><button class="btn p s" id="rEx" onclick="rexp()"></button></div></div><div class="grid" style="margin-top:8px"><div><label id="rlF"></label><input type="date" id="rfd" onchange="render()"></div><div><label id="rlT"></label><input type="date" id="rtd" onchange="render()"></div></div>
+   <div class="row"><button class="btn s" id="rTd" onclick="rtoday()"></button><button class="btn s" id="rCl" onclick="rclear()"></button></div>
+   <div id="rl"></div></div>
+ </div>
+</main>
+<nav id="tabs" class="nav" aria-label="main"></nav>
+<div id="toast" role="status"></div>
+<div id="rep"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
+<script>
+const T={ar:{t:"Quality Inspection",lng:"English",add:"إضافة ملاحظة",ph:"الصور (حتى 5)",cm:"وصف التعليق",lo:"المكان",de:"القسم",st:"الإجراء التصحيحي",btn:"حفظ الملاحظة",ls:"الملاحظات",pdf:"تصدير PDF",all:"الكل",none:"لا توجد ملاحظات",del:"حذف",cf:"هل تريد حذف الملاحظة؟",need:"أضف وصفاً ومكاناً على الأقل",ok:"تم الحفظ ✓",total:"الإجمالي",pe:"جارٍ إنشاء الملف…",er:"تعذر حفظ الملف",ab:"التقرير",cnt:"عدد الملاحظات",us:"المستخدمون",fok:"تم الحفظ ✓",fns:"المشاركة المباشرة غير مدعومة هنا. اضغط «فتح الملف» ثم احفظه أو شاركه من قائمة المتصفح.",fopen:"فتح الملف",srcF:"من التفتيش",srcM:"تقرير شهري",fdone:"تم إنشاء الملف",fsave:"حفظ على الجهاز",fshare:"مشاركة",fclose:"إغلاق",flink:"اضغط هنا إن لم يبدأ التنزيل",needd:"اختر قسماً مسؤولاً واحداً على الأقل",phr:"الصورة",nt:"الملاحظة",rd:"القسم المسؤول",dtl:"التاريخ",stl:"الحالة",ca:"الإجراء التصحيحي",rp:"مكررة",yes:"نعم",no:"لا",mfT:"إضافة ملاحظة للتقرير الشهري",mdl:"تاريخ الملاحظة",rp2:"هل الملاحظة مكررة؟",edc:"الإجراء التصحيحي",sv:"حفظ",pick:"اضغط على قسم لعرض ملاحظاته",sgp:"اكتب الاسم الكامل كتوقيع",ns:"لم يتم الحفظ. تأكد من الاتصال بالإنترنت ومن أن صلاحيتك مساهم (Contributor).",okl:"تم الحفظ على هذا الجهاز فقط ✓",cdt:"مسح التواريخ",dayl:"اليوم",cancel:"إلغاء",fr:"من تاريخ",dto:"إلى تاريخ",tdy:"اليوم",clr:"عرض كل الأيام",allm:"كل الأشهر",dl:"اضغط لفتح أو حفظ ملف PDF",loc:"قسم الجودة",locn:"وضع بدون حساب: الملاحظات محفوظة على هذا الجهاز فقط ولا يراها الآخرون. سجّل الدخول بحساب Claude لتظهر لكل المستخدمين.",tI:"التفتيش",tR:"الاستلام",rco:"اسم الشركة",rpr:"المنتج",rrj:"أسباب الرفض",rsg:"التوقيع",rclr:"مسح التوقيع",rsv:"حفظ الاستلام",rls:"سجل الاستلام",rall:"طباعة تقرير الاستلام PDF",rnone:"لا توجد سجلات",rneed:"أدخل اسم الشركة والمنتج",rrp:"تقرير الاستلام",mr:"التقرير الشهري",mo:"الشهر",mbx:"تصدير التقرير الشهري",sm:"ملخص الأقسام",mt:"التقرير الشهري",nn:"لا توجد ملاحظات في هذا الشهر",st2:"الإعدادات",mgr:"المدير (حسابك)",ems:"المستخدمون المسجلون بالبريد الإلكتروني",bad:"بريد غير صحيح",rq:"طلبات الانضمام",ap:"قبول",rj:"رفض",mb:"الأعضاء",ad:"إضافة مستخدم",se:"ابحث بالاسم",ow:"المدير",mem:"مفتش",wait:"ليس لديك صلاحية بعد. أرسل طلب انضمام ليوافق عليه المدير.",rqb:"إرسال طلب انضمام",sent:"تم إرسال الطلب، بانتظار موافقة المدير",ld:"جارٍ التحميل…",nodb:"تعذر الاتصال بقاعدة البيانات. افتح الرابط من حسابك.",imp:"استيراد بيانات هذا الجهاز",by:"بواسطة",nm:"لا يوجد",d:["الاستيوارد","المطبخ","المخازن","الأغذية والمشروبات","الصيانة","كافتريا العاملين","المكافحة الحشرية","حمامات السباحة"],s:["مغلق","غير مغلق","مشتريات"]},
+en:{t:"Quality Inspection",lng:"العربية",add:"Add finding",ph:"Photos (up to 5)",cm:"Comment description",lo:"Location",de:"Department",st:"Corrective action",btn:"Save finding",ls:"Findings",pdf:"Export PDF",all:"All",none:"No findings yet",del:"Delete",cf:"Delete this finding?",need:"Enter at least a comment and location",ok:"Saved ✓",total:"Total",pe:"Creating file…",er:"Could not save file",ab:"Report",cnt:"Findings",us:"Users",fok:"Saved ✓",fns:"Direct sharing is not supported here. Tap “Open file”, then save or share it from the browser menu.",fopen:"Open file",srcF:"From inspection",srcM:"Monthly entry",fdone:"File created",fsave:"Save to device",fshare:"Share",fclose:"Close",flink:"Tap here if the download did not start",needd:"Select at least one responsible department",phr:"Photo",nt:"Note",rd:"Responsible department",dtl:"Date",stl:"Status",ca:"Corrective action",rp:"Repeated",yes:"Yes",no:"No",mfT:"Add monthly report finding",mdl:"Finding date",rp2:"Is this finding repeated?",edc:"Corrective action",sv:"Save",pick:"Tap a department to view its findings",sgp:"Type full name as signature",ns:"Not saved. Check your internet connection and that you have Contributor access.",okl:"Saved on this device only ✓",cdt:"Clear dates",dayl:"Day",cancel:"Cancel",fr:"From date",dto:"To date",tdy:"Today",clr:"Show all days",allm:"All months",dl:"Tap to open or save the PDF",loc:"Quality Department",locn:"No-account mode: data is saved on this device only and others cannot see it. Sign in with a Claude account to share it with all users.",tI:"Inspection",tR:"Receiving",rco:"Company name",rpr:"Product",rrj:"Rejection reasons",rsg:"Signature",rclr:"Clear signature",rsv:"Save receiving",rls:"Receiving log",rall:"Print receiving report PDF",rnone:"No records yet",rneed:"Enter company and product",rrp:"Receiving report",mr:"Monthly report",mo:"Month",mbx:"Export monthly report",sm:"Department summary",mt:"Monthly report",nn:"No findings this month",st2:"Settings",mgr:"Manager (your account)",ems:"Users registered by email",bad:"Invalid email",rq:"Join requests",ap:"Approve",rj:"Reject",mb:"Members",ad:"Add user",se:"Search by name",ow:"Manager",mem:"Inspector",wait:"You do not have access yet. Send a request for the manager to approve.",rqb:"Request access",sent:"Request sent, waiting for the manager",ld:"Loading…",nodb:"Cannot reach the database. Open the link from your account.",imp:"Import this device’s data",by:"By",nm:"None",d:["Stewarding","Kitchen","Stores","F&B","Maintenance","Staff Cafeteria","Pest Control","Swimming Pools"],s:["Closed","Not closed","Purchasing"]}};
+const H={park:"Aqua Park",blu:"Aqua Blu"},SK=["closed","open","purch"];
+let L="ar",hot="park",dep=-1,img="",D={park:[],blu:[]};
+const $=i=>document.getElementById(i),t=k=>T[L][k];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let F=[],M={},R={},me=null,own=false,db=null,usr=null,NM={},ready=false,RC=[],local=false,tab="d",rimg="",hasSg=false,A={},myMail="",showSet=false;
+try{const s=JSON.parse(localStorage.getItem("insp1")||"null");if(s){L=s.L||L;hot=s.hot||hot;D=s.D||D}}catch(e){}
+function save(){try{localStorage.setItem("insp1",JSON.stringify({D:ready?{park:[],blu:[]}:D,L,hot}))}catch(e){}}
+const role=()=>own?"a":"u";
+const nm=id=>(NM[id]&&NM[id].name)||"…";
+async function names(ids){ids=[...new Set(ids)].filter(i=>i&&!NM[i]);if(!ids.length||!usr)return;try{const p=await usr.profiles(ids);Object.assign(NM,p);render()}catch(e){}}
+const lusr=()=>({isOwner:async()=>true,id:async()=>"local",email:async()=>"",profiles:async()=>({local:{id:"local",name:t("loc")}}),search:async()=>[]});
+function localDb(S,idb){const ls={},emit=c=>(ls[c]||[]).forEach(f=>f()),snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,data:()=>v}))}),pst=(c,id,v)=>idb?idbPut(idb,c,id,v):Promise.resolve(true);
+ return{collection:c=>({onSnapshot(cb){(ls[c]=ls[c]||[]).push(()=>cb(snap(c)));cb(snap(c));return()=>{}}}),
+  doc:p=>{const[c,id]=p.split("/");return{
+   set:async d=>{(S[c]=S[c]||{})[id]=d;emit(c);if(!(await pst(c,id,d))){delete S[c][id];emit(c);throw new Error("save failed")}},
+   update:async d=>{(S[c]=S[c]||{})[id]={...((S[c]||{})[id]||{}),...d};emit(c);await pst(c,id,S[c][id])},
+   delete:async()=>{if(S[c])delete S[c][id];emit(c);await pst(c,id,undefined)}}}}}
+const hasLoc=()=>{try{const S=JSON.parse(localStorage.getItem("insp_local")||"{}");return Object.keys(S.findings||{}).length+Object.keys(S.receipts||{}).length>0}catch(e){return false}};
+async function impL(){let S={};try{S=JSON.parse(localStorage.getItem("insp_local")||"{}")}catch(e){}for(const c of["findings","receipts"])for(const[i,x]of Object.entries(S[c]||{}))await db.doc(c+"/"+i).set({...x,b:me});try{localStorage.removeItem("insp_local")}catch(e){}}
+async function init(){
+ $("who").textContent=t("ld");
+ let idb=null,S={findings:{},monthly:{},receipts:{}};
+ try{idb=await idbOpen();S=await idbAll(idb)}catch(e){idb=null}
+ local=true;db=localDb(S,idb);usr=lusr();own=true;me="local";
+ db.collection("findings").onSnapshot(s=>{ready=true;F=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+ db.collection("receipts").onSnapshot(s=>{RC=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+ db.collection("monthly").onSnapshot(s=>{MR=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+function fmt(d,o){return new Intl.DateTimeFormat(L==="ar"?"ar-EG-u-nu-latn":"en-GB",o).format(d)}
+function clock(){const n=new Date();$("dt").textContent=fmt(n,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
+function tl(){L=L==="ar"?"en":"ar";save();ui()}
+function ui(){
+ document.documentElement.lang=L;document.documentElement.dir=L==="ar"?"rtl":"ltr";
+ $("ttl").textContent=H[hot]+" — "+t("t");document.title=t("t");$("lng").textContent=t("lng");
+ $("tAdd").textContent=t("add");$("lPh").textContent=t("ph");$("lCm").textContent=t("cm");$("lLo").textContent=t("lo");
+ $("lDe").textContent=t("de");$("lSt").textContent=t("st");$("bAdd").textContent=t("btn");$("tLs").textContent=t("ls");$("bPdf").textContent=t("pdf");
+ $("hs").innerHTML=Object.keys(H).map(k=>`<button class="${k===hot?"on":""}" onclick="sh('${k}')">${H[k]}</button>`).join("");
+ const dcs=[...document.querySelectorAll("input[name=dc]:checked")].map(i=>i.value);$("de").innerHTML=t("d").map((n,i)=>`<label><input type="checkbox" name="dc" value="${i}" ${dcs.includes(String(i))?"checked":""}>${n}</label>`).join("");
+ const cs=document.querySelector("input[name=s]:checked"),cv=cs?cs.value:"1";
+ $("st").innerHTML=t("s").map((n,i)=>`<label><input type="radio" name="s" value="${i}" ${String(i)===cv?"checked":""} onchange="icw()">${n}</label>`).join("");
+ $("tMr").textContent=t("mr");$("lFr").textContent=t("fr");$("lDy").textContent=t("dayl");$("lDt").textContent=t("dto");$("bTd").textContent=t("tdy");$("bCl").textContent=t("cdt");$("lMo").textContent=t("mo");$("lMd").textContent=t("de");$("bMr").textContent=t("mbx");
+ const mv=$("md").value||"-1";$("md").innerHTML=`<option value="-1">${t("all")}</option>`+t("d").map((n,i)=>`<option value="${i}">${n}</option>`).join("");$("md").value=mv;
+ mopts();
+ mui();ui2();clock();render();
+}
+const mk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
+function mlist(){const d=+$("md").value,a=$("df").value,b=$("dtt").value,rg=a||b;return AL().filter(x=>x.h===hot&&(rg?((!a||dk(x.t)>=a)&&(!b||dk(x.t)<=b)):((($("mo").value==="all")||mk(x.t)===$("mo").value)&&(!$("dy").value||dk(x.t)===$("dy").value)))&&(d<0||dsOf(x).includes(d))).sort((x,y)=>x.d-y.d||x.t-y.t)}
+function mopts(){const cur=mk(Date.now()),ks=new Set([cur]);AL().filter(x=>x.h===hot).forEach(x=>ks.add(mk(x.t)));const arr=[...ks].sort().reverse(),sel=$("mo"),v=sel.value||cur,cnt=k=>AL().filter(x=>x.h===hot&&mk(x.t)===k).length;
+ const html=arr.map(k=>{const[y,m]=k.split("-");return `<option value="${k}">${fmt(new Date(+y,m-1,1),{month:"long",year:"numeric"})} (${cnt(k)})</option>`}).join("")+`<option value="all">${t("allm")} (${AL().filter(x=>x.h===hot).length})</option>`;
+ if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;sel.value=(arr.includes(v)||v==="all")?v:cur}}
+function dopts(){const sel=$("dy"),v=sel.value,mv=$("mo").value,d=+$("md").value,cnt={};AL().filter(x=>x.h===hot&&(mv==="all"||mk(x.t)===mv)&&(d<0||dsOf(x).includes(d))).forEach(x=>{const k=dk(x.t);cnt[k]=(cnt[k]||0)+1});
+ const ks=Object.keys(cnt).sort().reverse(),html=`<option value="">${t("clr")}</option>`+ks.map(k=>`<option value="${k}">${fmt(new Date(k+"T12:00:00"),{weekday:"long",day:"numeric",month:"short",year:"numeric"})} (${cnt[k]})</option>`).join("");
+ if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;sel.value=ks.includes(v)?v:""}}
+function mprev(){mopts();dopts();const l=mlist();$("mp").textContent=`${t("cnt")}: ${l.length} — `+t("s").map((n,i)=>`${n}: ${l.filter(x=>x.s===i).length}`).join(" · ")}
+function gate(){$("who").textContent=ready?t("locn"):t("ld")}
+function rq(){db.doc("requests/"+me).set({t:Date.now(),e:myMail})}
+function ap(i){db.doc("members/"+i).set({on:true,t:Date.now()});db.doc("requests/"+i).delete()}
+function rjq(i){db.doc("requests/"+i).delete()}
+function rmm(i){db.doc("members/"+i).delete()}
+function stb(k){tab=k;tabs()}
+function tabs(){const ic={d:'<path d="M5 20V10M12 20V4M19 20v-7"/>',i:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/>',m:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',r:'<path d="M4 8l8-4 8 4v8l-8 4-8-4zM4 8l8 4 8-4M12 12v8"/>'};
+ $("tabs").innerHTML=[["d",t("tD")],["i",t("tI")],["m",t("mr")],["r",t("tR")]].map(([k,n])=>`<button class="${tab===k?"on":""}" onclick="stb('${k}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ic[k]}</svg><span>${n}</span></button>`).join("");
+ $("dsh").style.display=tab==="d"?"":"none";$("insp").style.display=tab==="i"?"":"none";$("rcv").style.display=tab==="r"?"":"none";$("mon").style.display=tab==="m"?"":"none"}
+const sgh=(x,big)=>!x.sg?"":x.sg.startsWith("data:")?`<img src="${x.sg}" style="height:${big?60:44}px;width:auto;background:#fff;border:1px solid #ccd;border-radius:6px">`:`<div style="font-family:'Segoe Script','Brush Script MT','Lucida Handwriting',cursive;font-size:${big?24:20}px;line-height:1.4">${esc(x.sg)}</div>`;
+
+async function addR(){const co=$("rco").value.trim(),pr=$("rpr").value.trim();
+ if(!co||!pr){$("rmsg").textContent=t("rneed");return}
+ if(!db||role()==="n")return;
+ try{await db.doc("receipts/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,co,pr,rj:$("rrj").value.trim(),sg:$("sgt").value.trim(),ps:await fit(rimgs),t:Date.now(),b:me})}catch(e){$("rmsg").textContent=t("ns");return}
+ $("rco").value="";$("rpr").value="";$("rrj").value="";$("rph").value="";rimgs=[];pvr("rpvs",rimgs);$("sgt").value="";$("rmsg").textContent=t(local?"okl":"ok")}
+function rmr(i){cf(t("cf"),()=>db.doc("receipts/"+i).delete().catch(()=>{}))}
+const rdt=x=>esc(fmt(new Date(x.t),{weekday:"long",year:"numeric",month:"short",day:"numeric"}));
+function ritem(x){const a=pl(x);return `<div style="border:1px solid #9bb;border-radius:8px;padding:10px;margin-bottom:12px"><table style="width:100%;border-collapse:collapse;font-size:14px">${prow(t("rco"),esc(x.co))}${prow(t("rpr"),esc(x.pr))}${prow(t("rrj"),esc(x.rj)||"—")}${prow(t("dtl"),rdt(x))}${prow(t("by"),esc(nm(x.b)))}${x.sg?prow(t("rsg"),sgh(x,true)):""}</table>${a.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${a.map(u=>`<img src="${u}" style="width:${a.length>1?345:340}px;height:${a.length>1?250:255}px;object-fit:cover;border-radius:6px">`).join("")}</div>`:""}</div>`}
+const rlist=()=>RC.filter(x=>x.h===hot&&(!$("rfd").value||dk(x.t)>=$("rfd").value)&&(!$("rtd").value||dk(x.t)<=$("rtd").value)).sort((a,b)=>a.t-b.t);
+function rtoday(){$("rfd").value=$("rtd").value=dk(Date.now());render()}
+function rclear(){$("rfd").value="";$("rtd").value="";render()}
+function rexp(){const l=rlist(),a=$("rfd").value,b=$("rtd").value,r=(a||b)?` · ${a||"..."} → ${b||"..."}`:"";return mkpdf(l,`${t("rrp")}${r} · ${t("cnt")}: ${l.length}`,"Receiving-"+((a||b)?`${a||"start"}_${b||"end"}`:new Date().toISOString().slice(0,10)),x=>x.map(ritem).join("")||`<div>${t("rnone")}</div>`)}
+function rone(i){const x=RC.find(y=>y.i===i);if(x)return mkpdf([x],`${t("rrp")}`,"Receiving-"+x.co.replace(/[^\w-]+/g,"_").slice(0,20)+"-"+new Date(x.t).toISOString().slice(0,10),a=>a.map(ritem).join(""))}
+function rr(){[["rT","tR"],["rlP","phr"],["rlC","rco"],["rlR","rpr"],["rlJ","rrj"],["rlS","rsg"],["rsb","rsv"],["rLs","rls"],["rEx","rall"],["rlF","fr"],["rlT","dto"],["rTd","tdy"],["rCl","cdt"]].forEach(([i,k])=>$(i).textContent=t(k));
+ const l=rlist().reverse();$("rLs").textContent=t("rls")+" ("+l.length+")";$("sgt").placeholder=t("sgp");$("rl").innerHTML=l.length?l.map(x=>`<div class="it">${phs(x)}<div class="m"><div><b>${esc(x.co)}</b></div><div>${t("rpr")}: ${esc(x.pr)}</div><div>${t("rrj")}: ${esc(x.rj)||"—"}</div><div class="meta">${rdt(x)} · ${t("by")}: ${esc(nm(x.b))}</div>${x.sg?`<div class="meta" style="margin-top:4px">${t("rsg")}:</div>${sgh(x,false)}`:""}<div class="row"><button class="btn s" onclick="rone('${x.i}')">PDF</button>${role()==="a"||x.b===me?`<button class="btn s" onclick="rmr('${x.i}')">${t("del")}</button>`:""}</div></div></div>`).join(""):`<div class="emp">${t("rnone")}</div>`}
+function cf(msg,fn){let b=$("cfb");if(b)b.remove();b=document.createElement("div");b.id="cfb";b.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px";
+ b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;max-width:320px;text-align:center"><div style="margin-bottom:14px;font-weight:700">${msg}</div><div class="row" style="justify-content:center"><button class="btn p" id="cy">${t("del")}</button><button class="btn" id="cn">${t("cancel")}</button></div></div>`;
+ document.body.appendChild(b);$("cn").onclick=()=>b.remove();$("cy").onclick=()=>{b.remove();fn()}}
+document.addEventListener("click",e=>{const im=e.target.closest&&e.target.closest("#ls img,#rl img,#rpvs img,#pvs img,#mpvs img,#ml img");if(!im||!im.src)return;const o=document.createElement("div");o.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:40;display:flex;align-items:center;justify-content:center;padding:10px;cursor:zoom-out";
+ o.innerHTML=`<img src="${im.src}" style="max-width:100%;max-height:100%;object-fit:contain;background:#fff;border-radius:6px"><span style="position:absolute;top:calc(12px + env(safe-area-inset-top,0px));inset-inline-end:16px;color:#fff;font-size:30px">✕</span>`;o.onclick=()=>o.remove();document.body.appendChild(o)});
+let MR=[],imgs=[],mimgs=[],rimgs=[];
+const AL=()=>F.map(x=>({...x,_k:"f"})).concat(MR.map(x=>({...x,_k:"m"})));
+const dsOf=x=>x.ds||[x.d];
+const pl=x=>x.ps||(x.p?[x.p]:[]);
+const phs=x=>{const a=pl(x);return a.length?`<div class="ph${a.length===1?" one":""}">${a.map(u=>`<img src="${u}" alt="">`).join("")}</div>`:""};
+function pvr(id,a){$(id).innerHTML=a.map((u,i)=>`<div style="position:relative;width:calc(33.3% - 4px)"><img src="${u}" alt="" style="width:100%;height:90px;object-fit:cover;border-radius:8px;cursor:zoom-in"><span onclick="rmi('${id}',${i})" style="position:absolute;top:3px;inset-inline-end:5px;background:rgba(0,0,0,.65);color:#fff;border-radius:99px;padding:0 7px;cursor:pointer">✕</span></div>`).join("")}
+function rmi(id,i){const A=id==="pvs"?imgs:id==="rpvs"?rimgs:mimgs;A.splice(i,1);pvr(id,A)}
+function pick(inp,id,a){[...inp.files].slice(0,5-a.length).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);if(a.length<5){a.push(c.toDataURL("image/jpeg",.8));pvr(id,a)}};im.src=r.result};r.readAsDataURL(f)});inp.value=""}
+$("ph").onchange=e=>pick(e.target,"pvs",imgs);$("mph").onchange=e=>pick(e.target,"mpvs",mimgs);$("rph").onchange=e=>pick(e.target,"rpvs",rimgs);
+async function fit(a){if(!a.length)return[];const B=Math.floor(700000/a.length);
+ return Promise.all(a.map(u=>new Promise(r=>{const im=new Image();im.onload=()=>{let m=1100,q=.6,o="";for(let i=0;i<8;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<=B)break;m*=.82;q=Math.max(.4,q-.04)}r(o)};im.src=u})))}
+const prow=(k,v)=>`<tr><td style="width:150px;font-weight:700;background:#eef6f7;border:1px solid #ccd;padding:5px 8px;vertical-align:top">${k}</td><td style="border:1px solid #ccd;padding:5px 8px">${v}</td></tr>`;
+const lns=a=>a.filter(Boolean).map(([k,v])=>`<div style="margin-bottom:4px"><b>${k}:</b> ${v}</div>`).join("");
+const pcol=x=>{const a=pl(x);if(!a.length)return"";return a.length===1?`<img src="${a[0]}" style="width:330px;height:250px;object-fit:cover;border-radius:6px;flex:none">`:`<div style="display:flex;flex-wrap:wrap;gap:6px;width:330px;flex:none">${a.map(u=>`<img src="${u}" style="width:162px;height:122px;object-fit:cover;border-radius:6px">`).join("")}</div>`};
+const pcard=(x,l)=>`<div style="display:flex;gap:14px;align-items:flex-start;border:1px solid #9bb;border-radius:8px;padding:10px;margin-bottom:12px">${pcol(x)}<div style="flex:1;font-size:14px;line-height:1.7">${lns(l)}</div></div>`;
+function item(x){return pcard(x,[[t("nt"),esc(x.c)],[t("lo"),esc(x.l)],[t("rd"),dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")],[t("dtl"),rdt(x)],[t("stl"),`<b style="color:${["#1f8a4c","#c93a3a","#c77b0a"][x.s]}">${t("s")[x.s]}</b>`],x.s===0&&(x.rp!==undefined||x.ca!==undefined)?[t("ca"),esc(x.ca||"—")]:null,x.rp!==undefined?[t("rp"),x.rp?t("yes"):t("no")]:null,[t("by"),esc(nm(x.b))]])}
+function mui(){
+ [["tMf","mfT"],["lMc","nt"],["lMl","lo"],["lMp","rd"],["lMdt","mdl"],["lMs","stl"],["lMa","ca"],["lIa","ca"],["lMr","rp2"],["lMph","ph"],["bMs","btn"],["tMl","ls"]].forEach(([i,k])=>$(i).textContent=t(k));
+ const dsel=[...document.querySelectorAll("input[name=mdc]:checked")].map(i=>i.value);$("mdp").innerHTML=t("d").map((n,i)=>`<label><input type="checkbox" name="mdc" value="${i}" ${dsel.includes(String(i))?"checked":""}>${n}</label>`).join("");
+ const c1=document.querySelector("input[name=ms]:checked"),sv=c1?c1.value:"1";
+ $("mst").innerHTML=t("s").map((n,i)=>`<label><input type="radio" name="ms" value="${i}" ${String(i)===sv?"checked":""} onchange="mcw()">${n}</label>`).join("");
+ const c2=document.querySelector("input[name=mrp]:checked"),rv=c2?c2.value:"0";
+ $("mrpc").innerHTML=[[0,t("no")],[1,t("yes")]].map(([v,n])=>`<label><input type="radio" name="mrp" value="${v}" ${String(v)===rv?"checked":""}>${n}</label>`).join("");
+ if(!$("mdt").value)$("mdt").value=dk(Date.now());mcw();icw()}
+function icw(){const c=document.querySelector("input[name=s]:checked"),e=$("icw");if(e)e.style.display=c&&c.value==="0"?"":"none"}
+function mcw(){const c=document.querySelector("input[name=ms]:checked");$("mcw").style.display=c&&c.value==="0"?"":"none"}
+async function addM(){const c=$("mc").value.trim(),l=$("mloc").value.trim(),dt=$("mdt").value;
+ const dss=[...document.querySelectorAll("input[name=mdc]:checked")].map(i=>+i.value);
+ if(!c||!l||!dt){$("mfmsg").textContent=t("need");return}
+ if(!dss.length){$("mfmsg").textContent=t("needd");return}
+ if(!db||role()==="n")return;
+ const s=+document.querySelector("input[name=ms]:checked").value;
+ try{await db.doc("monthly/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,c,l,d:dss[0],ds:dss,s,ca:s===0?$("mca").value.trim():"",rp:document.querySelector("input[name=mrp]:checked").value==="1",t:new Date(dt+"T12:00:00").getTime(),ps:await fit(mimgs),b:me,cr:Date.now()})}catch(e){$("mfmsg").textContent=t("ns");return}
+ $("mc").value="";$("mloc").value="";$("mca").value="";document.querySelectorAll("input[name=mdc]").forEach(i=>i.checked=false);mimgs=[];pvr("mpvs",mimgs);$("mfmsg").textContent=t(local?"okl":"ok")}
+function ask(msg,val,fn){let b=$("cfb");if(b)b.remove();b=document.createElement("div");b.id="cfb";b.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px";
+ b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;width:100%;max-width:340px;text-align:center"><div style="margin-bottom:10px;font-weight:700">${msg}</div><input type="text" id="ci" value="${esc(val)}" style="margin-bottom:12px"><div class="row" style="justify-content:center"><button class="btn p" id="cy">${t("sv")}</button><button class="btn" id="cn">${t("cancel")}</button></div></div>`;
+ document.body.appendChild(b);$("cn").onclick=()=>b.remove();$("cy").onclick=()=>{const v=$("ci").value.trim();b.remove();fn(v)}}
+const cl=k=>k==="f"?"findings":"monthly";
+function mcs(i,v,k){db.doc(cl(k)+"/"+i).update({s:+v}).then(()=>{if(v==="0")mce(i,k)}).catch(()=>{})}
+function mce(i,k){const x=(k==="f"?F:MR).find(y=>y.i===i);ask(t("ca"),(x&&x.ca)||"",v=>db.doc(cl(k)+"/"+i).update({ca:v}))}
+function mrm(i,k){cf(t("cf"),()=>db.doc(cl(k)+"/"+i).delete().catch(()=>{}))}
+function mr2(){const l=mlist().filter(x=>mq(x,$("mq").value.trim())&&($("mfst").value===""||x.s===+$("mfst").value));$("ml").innerHTML=l.length?l.map(x=>`<div class="it">${phs(x)}<div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(x.l)}</b>${x.rp?` <span class="tag open">${t("rp")}</span>`:""}</div><div>${esc(x.c)}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")} · ${rdt(x)} · ${t("by")}: ${esc(nm(x.b))} · ${t(x._k==="f"?"srcF":"srcM")}</div>${x.s===0?`<div class="meta">${t("ca")}: ${esc(x.ca||"—")}</div>`:""}${role()==="a"||x.b===me?`<div class="row"><select onchange="mcs('${x.i}',this.value,'${x._k}')">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select>${x.s===0?`<button class="btn s" onclick="mce('${x.i}','${x._k}')">${t("edc")}</button>`:""}<button class="btn s" onclick="mrm('${x.i}','${x._k}')">${t("del")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${t("none")}</div>`}
+function tg(){showSet=!showSet;adm()}
+function addm(){const e=$("em").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$("em").value="";$("em").placeholder=t("bad");return}db.doc("allow/"+e).set({t:Date.now()});$("em").value=""}
+function rma(e){db.doc("allow/"+e).delete()}
+function adm(){const a=$("adm"),f=document.activeElement;if(!ready||role()!=="a"||!showSet||local){a.style.display="none";return}
+ if(a.contains(f)&&f.tagName==="INPUT"&&f.value)return;a.style.display="block";
+ const rs=Object.keys(R),ms=Object.keys(M),es=Object.keys(A);
+ a.innerHTML=`<b>⚙ ${t("st2")}</b><div class="meta" style="margin-top:6px">${t("mgr")}: <b dir="ltr">${esc(myMail||nm(me))}</b></div><label>${t("ems")} (${es.length})</label><div class="row"><input type="text" id="em" dir="ltr" placeholder="name@example.com" style="flex:1"><button class="btn s" onclick="addm()">${t("ad")}</button></div>`+es.map(e=>`<div class="row"><span dir="ltr">${esc(e)}</span><button class="btn s" data-e="${esc(e)}" onclick="rma(this.dataset.e)">${t("del")}</button></div>`).join("")+(rs.length?`<div class="meta" style="margin-top:10px">${t("rq")}</div>`+rs.map(i=>`<div class="row"><span>${esc(nm(i))} ${R[i].e?`(<span dir="ltr">${esc(R[i].e)}</span>)`:""}</span><button class="btn s" onclick="ap('${i}')">${t("ap")}</button><button class="btn s" onclick="rjq('${i}')">${t("rj")}</button></div>`).join(""):"")+`<div class="meta" style="margin-top:10px">${t("mb")} (${ms.length})</div>`+(ms.map(i=>`<div class="row"><span>${esc(nm(i))} · ${t("cnt")}: ${F.filter(x=>x.b===i).length}</span><button class="btn s" onclick="rmm('${i}')">${t("del")}</button></div>`).join("")||`<div class="meta">${t("nm")}</div>`)+`<div class="row" style="margin-top:8px"><input type="text" id="sq" placeholder="${t("se")}" oninput="sq()" style="flex:1"></div><div id="sr"></div>`+(own&&!local&&(hasLoc()||D.park.length||D.blu.length)?`<div class="row"><button class="btn s" onclick="imp()">${t("imp")}</button></div>`:"")}
+async function sq(){const v=$("sq").value.trim(),o=$("sr");if(v.length<2){o.innerHTML="";return}try{const r=await usr.search(v);r.forEach(p=>NM[p.id]=p);o.innerHTML=r.filter(p=>!M[p.id]).map(p=>`<div class="row"><span>${esc(p.name)}</span><button class="btn s" onclick="ap('${p.id}')">${t("ad")}</button></div>`).join("")}catch(e){}}
+async function imp(){await impL();for(const h of["park","blu"])for(const x of D[h])await db.doc("findings/"+x.i).set({h,c:x.c,l:x.l,d:x.d,s:x.s,p:x.p,t:x.t,b:me});D={park:[],blu:[]};save();adm()}
+function sh(k){hot=k;dep=-1;save();ui()}
+function sf(i){dep=dep===i?-2:i;render()}
+function render(){
+tabs();rr();mprev();mr2();gate();dash();const a=F.filter(x=>x.h===hot).sort((x,y)=>x.t-y.t),c=i=>a.filter(x=>dsOf(x).includes(i)).length;
+ $("stat").innerHTML=t("d").map((n,i)=>`<div>${n}<b>${c(i)}</b></div>`).join("");
+ $("fs").innerHTML=`<button class="${dep===-1?"on":""}" onclick="sf(-1)">${t("all")} (${a.length})</button>`+t("d").map((n,i)=>`<button class="${dep===i?"on":""}" onclick="sf(${i})">${n} (${c(i)})</button>`).join("");
+ const f=fl().sort((x,y)=>y.t-x.t);$("tLs").textContent=t("ls")+" ("+f.length+")";
+ $("ls").innerHTML=f.length?f.map(x=>`<div class="it">${phs(x)}<div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(x.l)}</b></div><div>${esc(x.c)}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")} · ${fmt(new Date(x.t),{weekday:"long",year:"numeric",month:"short",day:"numeric"})} · ${t("by")}: ${esc(nm(x.b))}</div>${x.s===0&&x.ca!==undefined?`<div class="meta">${t("ca")}: ${esc(x.ca||"—")}</div>`:""}${role()==="a"||x.b===me?`<div class="row"><select onchange="cs('${x.i}',this.value)">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select>${x.s===0?`<button class="btn s" onclick="fce('${x.i}')">${t("edc")}</button>`:""}<button class="btn s" onclick="rm('${x.i}')">${t("del")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${t("none")}</div>`;if(dep===-2)$("ls").innerHTML=`<div class="emp">${t("pick")}</div>`;
+}
+function cs(i,v){db.doc("findings/"+i).update({s:+v}).then(()=>{if(v==="0")fce(i)}).catch(()=>{})}
+function fce(i){const x=F.find(y=>y.i===i);ask(t("ca"),(x&&x.ca)||"",v=>db.doc("findings/"+i).update({ca:v}))}
+function rm(i){cf(t("cf"),()=>db.doc("findings/"+i).delete().catch(()=>{}))}
+
+async function add(){
+ const c=$("cm").value.trim(),l=$("lo").value.trim();
+ const dsi=[...document.querySelectorAll("input[name=dc]:checked")].map(i=>+i.value);
+ if(!c||!l){$("msg").textContent=t("need");return}
+ if(!dsi.length){$("msg").textContent=t("needd");return}
+ if(!db||role()==="n")return;
+ try{await db.doc("findings/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,c,l,d:dsi[0],ds:dsi,s:+document.querySelector("input[name=s]:checked").value,ca:(document.querySelector("input[name=s]:checked").value==="0"?$("ica").value.trim():""),ps:await fit(imgs),t:Date.now(),b:me})}catch(e){$("msg").textContent=t("ns");return}
+$("cm").value="";$("lo").value="";$("ph").value="";$("ica").value="";document.querySelectorAll("input[name=dc]").forEach(i=>i.checked=false);imgs=[];pvr("pvs",imgs);$("msg").textContent=t(local?"okl":"ok");render();
+}
+const dk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const fl=()=>F.filter(x=>x.h===hot&&(dep<0||dsOf(x).includes(dep))&&mq(x,$("q").value.trim())&&($("fst").value===""||x.s===+$("fst").value));
+function cdr(){$("df").value="";$("dtt").value="";render()}
+function tdy(){$("df").value=$("dtt").value=dk(Date.now());render()}
+async function pdf(){const l=fl().sort((x,y)=>x.t-y.t);return mkpdf(l,`${dep<0?t("all"):t("d")[dep]} · ${t("cnt")}: ${l.length}`,"",null)}
+function mrep(){const l=mlist(),d=+$("md").value,v0=$("mo").value,[y,mo]=v0.split("-"),rg0=$("df").value||$("dtt").value,dyv=$("dy").value,lab=rg0?($("df").value||"...")+" → "+($("dtt").value||"..."):dyv?fmt(new Date(dyv+"T12:00:00"),{weekday:"long",year:"numeric",month:"long",day:"numeric"}):v0==="all"?t("allm"):fmt(new Date(+y,mo-1,1),{month:"long",year:"numeric"});
+ const ds=d<0?[0,1,2,3,4,5,6,7]:[d],cell="border:1px solid #ccd;padding:5px;text-align:center";
+ const bf=a=>{const r=ds.map(k=>({k,z:a.filter(x=>dsOf(x).includes(k))}));
+  return `<div style="font-weight:700;margin-bottom:6px">${t("sm")}</div>`+r.map(q=>`<div style="margin-bottom:3px">${t("d")[q.k]}: <b>${q.z.length}</b> — ${t("s").map((n,i)=>`${n} ${q.z.filter(x=>x.s===i).length}`).join(" · ")}</div>`).join("")+`<div style="height:14px"></div>`+(r.filter(q=>q.z.length).map(q=>`<div style="font-size:16px;font-weight:700;background:#e6f2f4;padding:6px 10px;border-radius:6px;margin:10px 0">${t("d")[q.k]} (${q.z.length})</div>`+q.z.map(item).join("")).join("")||`<div>${t("nn")}</div>`)};
+ return mkpdf(l,`${t("mt")}: ${lab} · ${d<0?t("all"):t("d")[d]} · ${t("cnt")}: ${l.length}`,`${rg0?($("df").value||"start")+"_"+($("dtt").value||"end"):($("dy").value||$("mo").value)}-${d<0?"All":["Stewarding","Kitchen","Stores","FB","Maintenance","Cafeteria","PestControl","Pools"][d]}`,bf)}
+async function saveBlob(blob,name,m){
+ m.textContent="";let b=$("cfb");if(b)b.remove();b=document.createElement("div");b.id="cfb";
+ b.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px";
+ let f=null;try{f=new File([blob],name,{type:"application/pdf"})}catch(e){}
+ const u=URL.createObjectURL(blob),I=h=>{$("flk").innerHTML=h};
+ b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;width:100%;max-width:340px;text-align:center"><div style="font-weight:700">${t("fdone")} ✓</div><div class="meta" dir="ltr" style="margin:4px 0 12px;word-break:break-all">${esc(name)}</div><div style="display:flex;flex-direction:column;gap:8px"><button class="btn p" id="fsv">${t("fsave")}</button><button class="btn p" id="fsh">${t("fshare")}</button><button class="btn" id="fop">${t("fopen")}</button><button class="btn" id="fcl">${t("fclose")}</button></div><div id="flk" style="margin-top:10px"></div></div>`;
+ document.body.appendChild(b);
+ $("fcl").onclick=()=>b.remove();
+ $("fsv").onclick=async()=>{try{const dl=window.claude&&await window.claude.use("downloads");if(dl){await dl.save({filename:name,data:blob});I(`<b style="color:var(--ok)">${t("fok")}</b>`);return}}catch(e){}
+  try{const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}
+  I(`<a href="${u}" download="${esc(name)}" target="_blank" rel="noopener" style="color:var(--pr);font-weight:700">${t("flink")}</a>`)};
+ $("fsh").onclick=async()=>{try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}I(`<span class="meta">${t("fns")}</span>`)};
+ $("fop").onclick=()=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}}
+const sigBlock=()=>`<div style="margin-top:40px;display:flex;justify-content:flex-end"><div style="text-align:center;min-width:270px"><div style="font-size:12px;color:#555;height:46px">التوقيع / Signature</div><div style="border-top:1px solid #111;padding-top:6px;font-weight:700">Dr. Ahmed Samir</div><div style="font-size:13px">Quality &amp; Food Safety Manager</div><div style="font-size:13px">مدير الجودة وسلامة الغذاء</div></div></div>`;
+async function mkpdf(a,sub,tag,bf){
+ const m={set textContent(v){$("msg").textContent=v;$("mmsg").textContent=v;$("rmsg").textContent=v}};m.textContent=t("pe");
+ const dir=L==="ar"?"rtl":"ltr",now=new Date();
+ $("rep").dir=dir;
+ $("rep").innerHTML=`<div style="border-bottom:3px solid #0a7d8c;padding-bottom:8px;margin-bottom:12px"><div style="font-size:22px;font-weight:700">${H[hot]} — ${t("ab")}</div><div style="font-size:13px;color:#555">${esc(fmt(now,{weekday:"long",year:"numeric",month:"long",day:"numeric"}))} · ${esc(sub)}</div></div>`+(bf?bf(a):(a.map(item).join("")||`<div>${t("none")}</div>`))+sigBlock();
+ try{
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  await Promise.all([...$("rep").querySelectorAll("img")].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})));
+  if(!window.html2canvas||!window.jspdf)throw new Error("PDF library not loaded");
+  const {jsPDF}=window.jspdf,doc=new jsPDF("p","mm","a4"),mm=210/794,kids=[...$("rep").children];let y=10,first=true;
+  for(const kid of kids){
+   let c=null;
+   for(const k of [1.5,1,.6]){try{c=await html2canvas(kid,{scale:k,backgroundColor:"#fff"});if(c&&c.width&&c.height)break}catch(e){c=null}}
+   if(!c)throw new Error("render failed");
+   const w=kid.offsetWidth*mm,h=c.height/c.width*w;
+   if(y+h>287&&!first){doc.addPage();y=10}
+   doc.addImage(c.toDataURL("image/jpeg",.8),"JPEG",28*mm,y,w,h);y+=h+2;first=false;c.width=c.height=0;
+  }
+  const blob=doc.output("blob"),name=`${H[hot].replace(" ","-")}-${tag||now.toISOString().slice(0,10)}.pdf`;
+  await saveBlob(blob,name,m);
+  
+ }catch(e){m.textContent=t("er")+" — "+(e&&e.message?e.message:e)}
+}
+Object.assign(T.ar,{tD:"الرئيسية",dov:"نظرة عامة",dprA:"كل الفترات",dprM:"هذا الشهر",dpr3:"آخر 3 شهور",rate:"نسبة الإغلاق",dtot:"الإجمالي",att:"ملاحظات مفتوحة تحتاج متابعة",days:"يوم",dd:"الملاحظات حسب القسم",tr:"آخر 6 شهور",dnone:"لا توجد ملاحظات بعد. ابدأ بإضافة أول ملاحظة.",dgo:"إضافة ملاحظة",sch:"بحث في الملاحظات",fall:"كل الحالات",xl:"تصدير Excel",nodl:"الحفظ غير متاح هنا",locn:"بياناتك محفوظة على هذا الجهاز فقط",ns:"تعذر الحفظ. قد تكون مساحة الجهاز ممتلئة.",xh:["التاريخ","المكان","القسم","الملاحظة","الحالة","الإجراء التصحيحي","مكررة","المصدر"],xrh:["التاريخ","الشركة","المنتج","أسباب الرفض","التوقيع"],trk:"مغلق",trn:"غير مغلق"});
+Object.assign(T.en,{tD:"Home",dov:"Overview",dprA:"All time",dprM:"This month",dpr3:"Last 3 months",rate:"Closure rate",dtot:"Total",att:"Open findings to follow up",days:"d",dd:"Findings by department",tr:"Last 6 months",dnone:"No findings yet. Add your first one.",dgo:"Add finding",sch:"Search findings",fall:"All statuses",xl:"Export Excel",nodl:"Saving is not available here",locn:"Your data is stored on this device only",ns:"Could not save. Device storage may be full.",xh:["Date","Location","Department","Finding","Status","Corrective action","Repeated","Source"],xrh:["Date","Company","Product","Rejection reasons","Signature"],trk:"Closed",trn:"Not closed"});
+const CO=["findings","monthly","receipts"];
+function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no idb"));const r=indexedDB.open("inspdb",1);r.onupgradeneeded=()=>{for(const c of CO)r.result.createObjectStore(c)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blocked"))})}
+function idbAll(d){return Promise.all(CO.map(c=>new Promise((res,rej)=>{const o={},q=d.transaction(c).objectStore(c).openCursor();q.onsuccess=()=>{const u=q.result;if(u){o[u.key]=u.value;u.continue()}else res([c,o])};q.onerror=()=>rej(q.error)}))).then(a=>Object.fromEntries(a))}
+function idbPut(d,c,k,v){return new Promise(res=>{try{const tx=d.transaction(c,"readwrite"),os=tx.objectStore(c);if(v===undefined)os.delete(k);else os.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false)}catch(e){res(false)}})}
+const nz=s=>String(s||"").toLowerCase();
+const mq=(x,q)=>!q||nz([x.c,x.l,x.ca,dsOf(x).map(i=>t("d")[i]).join(" ")].join(" ")).includes(nz(q));
+function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
+function ui2(){
+ const opts=()=>`<option value="">${t("fall")}</option>`+t("s").map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+ for(const id of["fst","mfst"]){const v=$(id).value;$(id).innerHTML=opts();$(id).value=v}
+ $("q").placeholder=t("sch");$("mq").placeholder=t("sch");
+ [["bCsv","xl"],["bMcsv","xl"],["rCsv","xl"]].forEach(([i,k])=>$(i).textContent=t(k));
+ const pv=$("dpr").value||"all";$("dpr").innerHTML=[["all","dprA"],["m","dprM"],["3","dpr3"]].map(([v,k])=>`<option value="${v}">${t(k)}</option>`).join("");$("dpr").value=pv}
+function jd(i){dep=i;tab="i";render();window.scrollTo(0,0)}
+function dash(){
+ const pv=$("dpr").value||"all",nw=new Date(),from=pv==="m"?new Date(nw.getFullYear(),nw.getMonth(),1).getTime():pv==="3"?new Date(nw.getFullYear(),nw.getMonth()-2,1).getTime():0;
+ const a=AL().filter(x=>x.h===hot&&x.t>=from),n=a.length,c=[0,1,2].map(s=>a.filter(x=>x.s===s).length),rp=a.filter(x=>x.rp).length,rate=n?Math.round(c[0]/n*100):0;
+ $("tDv").textContent=t("dov");
+ if(!n){$("dov").innerHTML=`<div class="emp"><b>${t("dnone")}</b><div style="margin-top:12px"><button class="btn p" onclick="stb('i')">${t("dgo")}</button></div></div>`;$("dat").hidden=$("ddp").hidden=$("dtr").hidden=true;return}
+ $("ddp").hidden=$("dtr").hidden=false;
+ const R=42,C=2*Math.PI*R,cl=["ok","no","pu"];let off=0;
+ const arcs=c.map((v,i)=>{if(!v)return"";const len=v/n*C,s=`<circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--${cl[i]})" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s}).join("");
+ const ring=`<svg viewBox="0 0 120 120" class="ring" role="img" aria-label="${t("rate")} ${rate}%"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--bd)" stroke-width="14"/>${arcs}<text x="60" y="58" text-anchor="middle" class="rv">${rate}%</text><text x="60" y="76" text-anchor="middle" class="rl">${t("rate")}</text></svg>`;
+ $("dov").innerHTML=`<div class="ovw">${ring}<div class="lgs">${t("s").map((nm,i)=>`<div class="lg"><span class="dot ${SK[i]}"></span>${nm}<b>${c[i]}</b></div>`).join("")}<div class="lg" style="border-top:1px solid var(--bd);padding-top:6px"><span class="dot"></span>${t("dtot")}<b>${n}</b></div>${rp?`<div class="lg"><span class="dot"></span>${t("rp")}<b>${rp}</b></div>`:""}</div></div>`;
+ const ol=a.filter(x=>x.s===1).sort((x,y)=>x.t-y.t).slice(0,5);
+ $("dat").hidden=!ol.length;
+ $("dat").innerHTML=`<b>${t("att")} (${c[1]})</b>`+ol.map(x=>`<div class="att"><div><b>${esc(x.l)}</b><div class="meta">${esc(x.c.slice(0,90))}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")}</div></div><span class="age">${Math.max(0,Math.floor((Date.now()-x.t)/864e5))} ${t("days")}</span></div>`).join("");
+ const rows=t("d").map((nm,i)=>{const z=a.filter(x=>dsOf(x).includes(i));return{i,nm,tot:z.length,s:[0,1,2].map(s=>z.filter(x=>x.s===s).length)}}).filter(r=>r.tot).sort((p,q)=>q.tot-p.tot),mx=rows.length?rows[0].tot:1;
+ $("ddp").innerHTML=`<b>${t("dd")}</b>`+rows.map(r=>`<button class="db" onclick="jd(${r.i})"><span class="dn">${r.nm}</span><span class="dbar2">${r.s.map((v,k)=>v?`<i class="${SK[k]}" style="width:${v/mx*100}%"></i>`:"").join("")}</span><b>${r.tot}</b></button>`).join("");
+ const all=AL().filter(x=>x.h===hot),cols=[];
+ for(let k=5;k>=0;k--){const d=new Date(nw.getFullYear(),nw.getMonth()-k,1),key=mk(d.getTime()),z=all.filter(x=>mk(x.t)===key);cols.push({d,tot:z.length,cl:z.filter(x=>x.s===0).length})}
+ const mm=Math.max(1,...cols.map(q=>q.tot));
+ $("dtr").innerHTML=`<b>${t("tr")}</b><div class="tr">${cols.map(q=>`<div class="tc"><b>${q.tot}</b><div class="tb"><i class="closed" style="height:${q.cl/mm*100}%"></i><i class="open" style="height:${(q.tot-q.cl)/mm*100}%"></i></div><span>${fmt(q.d,{month:"short"})}</span></div>`).join("")}</div><div class="keys"><span><i class="dot closed"></i>${t("trk")}</span><span><i class="dot open"></i>${t("trn")}</span></div>`}
+function csv(rows,name){const q=v=>'"'+String(v==null?"":v).replace(/"/g,'""')+'"';return dl(new Blob(["\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),name)}
+async function dl(blob,name){
+ try{const d=window.claude&&await window.claude.use("downloads");if(d){await d.save({filename:name,data:blob});toast(t("fok"));return}if(window.claude){toast(t("nodl"));return}}catch(e){if(window.claude){toast(t("nodl"));return}}
+ const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t("fok"))}
+const stamp=()=>new Date().toISOString().slice(0,10),hn=()=>H[hot].replace(" ","-");
+const xrow=x=>[dk(x.t),x.l,dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(" / "),x.c,t("s")[x.s],x.ca||"",x.rp===undefined?"":(x.rp?t("yes"):t("no")),x._k==="m"?t("srcM"):t("srcF")];
+function xf(){csv([t("xh"),...fl().sort((a,b)=>a.t-b.t).map(xrow)],`${hn()}-Findings-${stamp()}.csv`)}
+function xm(){csv([t("xh"),...mlist().map(xrow)],`${hn()}-Monthly-${stamp()}.csv`)}
+function xr(){csv([t("xrh"),...rlist().map(x=>[dk(x.t),x.co,x.pr,x.rj||"",x.sg&&!x.sg.startsWith("data:")?x.sg:""])],`${hn()}-Receiving-${stamp()}.csv`)}
+
+ui();setInterval(clock,30000);init();
+if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>
