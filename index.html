@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -43,7 +43,7 @@ main>div{display:flex;flex-direction:column;gap:12px}
 .btn.s{padding:4px 12px;font-size:13px;min-height:36px}
 :focus-visible{outline:2px solid var(--pr);outline-offset:2px}
 label{display:block;font-size:14px;font-weight:600;margin:12px 0 4px}
-input[type=text],input[type=date],input[type=search],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);min-height:44px}
+input[type=text],input[type=date],input[type=search],input[type=email],input[type=password],textarea,select{width:100%;font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);min-height:44px}
 input[type=file]{width:100%;font:inherit;font-size:14px;color:var(--mu)}
 textarea{min-height:84px;resize:vertical}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
@@ -102,6 +102,10 @@ textarea{min-height:84px;resize:vertical}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 @media (max-width:420px){.ring{width:130px;height:130px}.tools{grid-template-columns:1fr}}
 
+#auth{padding-top:14px}
+details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}
+details.card>summary::-webkit-details-marker{display:none}
+
 </style>
 </head>
 <body>
@@ -112,8 +116,11 @@ textarea{min-height:84px;resize:vertical}
   <div id="who"></div>
  </div>
 </header>
-<main class="w" id="app">
+<div class="w" id="auth"><div class="card" id="authc"></div></div>
+<main class="w" id="app" style="display:none">
  <div id="dsh">
+  <details class="card" id="adm" ontoggle="ADMOPEN=this.open" hidden></details>
+  <div class="card" id="imp" hidden></div>
   <div class="dbar"><b id="tDv"></b><select id="dpr" onchange="render()"></select></div>
   <div class="card" id="dov"></div>
   <div class="card" id="dat" hidden></div>
@@ -174,10 +181,11 @@ textarea{min-height:84px;resize:vertical}
    <div id="rl"></div></div>
  </div>
 </main>
-<nav id="tabs" class="nav" aria-label="main"></nav>
+<nav id="tabs" class="nav" aria-label="main" style="display:none"></nav>
 <div id="toast" role="status"></div>
 <div id="rep"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous"></script>
 <script>
@@ -194,24 +202,8 @@ const role=()=>own?"a":"u";
 const nm=id=>(NM[id]&&NM[id].name)||"…";
 async function names(ids){ids=[...new Set(ids)].filter(i=>i&&!NM[i]);if(!ids.length||!usr)return;try{const p=await usr.profiles(ids);Object.assign(NM,p);render()}catch(e){}}
 const lusr=()=>({isOwner:async()=>true,id:async()=>"local",email:async()=>"",profiles:async()=>({local:{id:"local",name:t("loc")}}),search:async()=>[]});
-function localDb(S,idb){const ls={},emit=c=>(ls[c]||[]).forEach(f=>f()),snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,data:()=>v}))}),pst=(c,id,v)=>idb?idbPut(idb,c,id,v):Promise.resolve(true);
- return{collection:c=>({onSnapshot(cb){(ls[c]=ls[c]||[]).push(()=>cb(snap(c)));cb(snap(c));return()=>{}}}),
-  doc:p=>{const[c,id]=p.split("/");return{
-   set:async d=>{(S[c]=S[c]||{})[id]=d;emit(c);if(!(await pst(c,id,d))){delete S[c][id];emit(c);throw new Error("save failed")}},
-   update:async d=>{(S[c]=S[c]||{})[id]={...((S[c]||{})[id]||{}),...d};emit(c);await pst(c,id,S[c][id])},
-   delete:async()=>{if(S[c])delete S[c][id];emit(c);await pst(c,id,undefined)}}}}}
 const hasLoc=()=>{try{const S=JSON.parse(localStorage.getItem("insp_local")||"{}");return Object.keys(S.findings||{}).length+Object.keys(S.receipts||{}).length>0}catch(e){return false}};
 async function impL(){let S={};try{S=JSON.parse(localStorage.getItem("insp_local")||"{}")}catch(e){}for(const c of["findings","receipts"])for(const[i,x]of Object.entries(S[c]||{}))await db.doc(c+"/"+i).set({...x,b:me});try{localStorage.removeItem("insp_local")}catch(e){}}
-async function init(){
- $("who").textContent=t("ld");
- let idb=null,S={findings:{},monthly:{},receipts:{}};
- try{idb=await idbOpen();S=await idbAll(idb)}catch(e){idb=null}
- local=true;db=localDb(S,idb);usr=lusr();own=true;me="local";
- db.collection("findings").onSnapshot(s=>{ready=true;F=s.docs.map(d=>({i:d.id,...d.data()}));render()});
- db.collection("receipts").onSnapshot(s=>{RC=s.docs.map(d=>({i:d.id,...d.data()}));render()});
- db.collection("monthly").onSnapshot(s=>{MR=s.docs.map(d=>({i:d.id,...d.data()}));render()});
- try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-}
 function fmt(d,o){return new Intl.DateTimeFormat(L==="ar"?"ar-EG-u-nu-latn":"en-GB",o).format(d)}
 function clock(){const n=new Date();$("dt").textContent=fmt(n,{weekday:"long",year:"numeric",month:"long",day:"numeric"})}
 function tl(){L=L==="ar"?"en":"ar";save();ui()}
@@ -238,7 +230,6 @@ function dopts(){const sel=$("dy"),v=sel.value,mv=$("mo").value,d=+$("md").value
  const ks=Object.keys(cnt).sort().reverse(),html=`<option value="">${t("clr")}</option>`+ks.map(k=>`<option value="${k}">${fmt(new Date(k+"T12:00:00"),{weekday:"long",day:"numeric",month:"short",year:"numeric"})} (${cnt[k]})</option>`).join("");
  if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;sel.value=ks.includes(v)?v:""}}
 function mprev(){mopts();dopts();const l=mlist();$("mp").textContent=`${t("cnt")}: ${l.length} — `+t("s").map((n,i)=>`${n}: ${l.filter(x=>x.s===i).length}`).join(" · ")}
-function gate(){$("who").textContent=ready?t("locn"):t("ld")}
 function rq(){db.doc("requests/"+me).set({t:Date.now(),e:myMail})}
 function ap(i){db.doc("members/"+i).set({on:true,t:Date.now()});db.doc("requests/"+i).delete()}
 function rjq(i){db.doc("requests/"+i).delete()}
@@ -278,8 +269,8 @@ function pvr(id,a){$(id).innerHTML=a.map((u,i)=>`<div style="position:relative;w
 function rmi(id,i){const A=id==="pvs"?imgs:id==="rpvs"?rimgs:mimgs;A.splice(i,1);pvr(id,A)}
 function pick(inp,id,a){[...inp.files].slice(0,5-a.length).forEach(f=>{const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=im.width*k;c.height=im.height*k;c.getContext("2d").drawImage(im,0,0,c.width,c.height);if(a.length<5){a.push(c.toDataURL("image/jpeg",.8));pvr(id,a)}};im.src=r.result};r.readAsDataURL(f)});inp.value=""}
 $("ph").onchange=e=>pick(e.target,"pvs",imgs);$("mph").onchange=e=>pick(e.target,"mpvs",mimgs);$("rph").onchange=e=>pick(e.target,"rpvs",rimgs);
-async function fit(a){if(!a.length)return[];const B=Math.floor(700000/a.length);
- return Promise.all(a.map(u=>new Promise(r=>{const im=new Image();im.onload=()=>{let m=1100,q=.6,o="";for(let i=0;i<8;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<=B)break;m*=.82;q=Math.max(.4,q-.04)}r(o)};im.src=u})))}
+async function fit(a){if(!a.length)return[];const B=Math.floor(260000/a.length);
+ return Promise.all(a.map(u=>new Promise(r=>{const im=new Image();im.onload=()=>{let m=900,q=.6,o="";for(let i=0;i<8;i++){const k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);o=c.toDataURL("image/jpeg",q);if(o.length<=B)break;m*=.82;q=Math.max(.4,q-.04)}r(o)};im.src=u})))}
 const prow=(k,v)=>`<tr><td style="width:150px;font-weight:700;background:#eef6f7;border:1px solid #ccd;padding:5px 8px;vertical-align:top">${k}</td><td style="border:1px solid #ccd;padding:5px 8px">${v}</td></tr>`;
 const lns=a=>a.filter(Boolean).map(([k,v])=>`<div style="margin-bottom:4px"><b>${k}:</b> ${v}</div>`).join("");
 const pcol=x=>{const a=pl(x);if(!a.length)return"";return a.length===1?`<img src="${a[0]}" style="width:330px;height:250px;object-fit:cover;border-radius:6px;flex:none">`:`<div style="display:flex;flex-wrap:wrap;gap:6px;width:330px;flex:none">${a.map(u=>`<img src="${u}" style="width:162px;height:122px;object-fit:cover;border-radius:6px">`).join("")}</div>`};
@@ -391,10 +382,6 @@ async function mkpdf(a,sub,tag,bf){
 }
 Object.assign(T.ar,{tD:"الرئيسية",dov:"نظرة عامة",dprA:"كل الفترات",dprM:"هذا الشهر",dpr3:"آخر 3 شهور",rate:"نسبة الإغلاق",dtot:"الإجمالي",att:"ملاحظات مفتوحة تحتاج متابعة",days:"يوم",dd:"الملاحظات حسب القسم",tr:"آخر 6 شهور",dnone:"لا توجد ملاحظات بعد. ابدأ بإضافة أول ملاحظة.",dgo:"إضافة ملاحظة",sch:"بحث في الملاحظات",fall:"كل الحالات",xl:"تصدير Excel",nodl:"الحفظ غير متاح هنا",locn:"بياناتك محفوظة على هذا الجهاز فقط",ns:"تعذر الحفظ. قد تكون مساحة الجهاز ممتلئة.",xh:["التاريخ","المكان","القسم","الملاحظة","الحالة","الإجراء التصحيحي","مكررة","المصدر"],xrh:["التاريخ","الشركة","المنتج","أسباب الرفض","التوقيع"],trk:"مغلق",trn:"غير مغلق"});
 Object.assign(T.en,{tD:"Home",dov:"Overview",dprA:"All time",dprM:"This month",dpr3:"Last 3 months",rate:"Closure rate",dtot:"Total",att:"Open findings to follow up",days:"d",dd:"Findings by department",tr:"Last 6 months",dnone:"No findings yet. Add your first one.",dgo:"Add finding",sch:"Search findings",fall:"All statuses",xl:"Export Excel",nodl:"Saving is not available here",locn:"Your data is stored on this device only",ns:"Could not save. Device storage may be full.",xh:["Date","Location","Department","Finding","Status","Corrective action","Repeated","Source"],xrh:["Date","Company","Product","Rejection reasons","Signature"],trk:"Closed",trn:"Not closed"});
-const CO=["findings","monthly","receipts"];
-function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no idb"));const r=indexedDB.open("inspdb",1);r.onupgradeneeded=()=>{for(const c of CO)r.result.createObjectStore(c)};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);r.onblocked=()=>rej(new Error("blocked"))})}
-function idbAll(d){return Promise.all(CO.map(c=>new Promise((res,rej)=>{const o={},q=d.transaction(c).objectStore(c).openCursor();q.onsuccess=()=>{const u=q.result;if(u){o[u.key]=u.value;u.continue()}else res([c,o])};q.onerror=()=>rej(q.error)}))).then(a=>Object.fromEntries(a))}
-function idbPut(d,c,k,v){return new Promise(res=>{try{const tx=d.transaction(c,"readwrite"),os=tx.objectStore(c);if(v===undefined)os.delete(k);else os.put(v,k);tx.oncomplete=()=>res(true);tx.onerror=()=>res(false);tx.onabort=()=>res(false)}catch(e){res(false)}})}
 const nz=s=>String(s||"").toLowerCase();
 const mq=(x,q)=>!q||nz([x.c,x.l,x.ca,dsOf(x).map(i=>t("d")[i]).join(" ")].join(" ")).includes(nz(q));
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
@@ -433,6 +420,140 @@ const xrow=x=>[dk(x.t),x.l,dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(" / ")
 function xf(){csv([t("xh"),...fl().sort((a,b)=>a.t-b.t).map(xrow)],`${hn()}-Findings-${stamp()}.csv`)}
 function xm(){csv([t("xh"),...mlist().map(xrow)],`${hn()}-Monthly-${stamp()}.csv`)}
 function xr(){csv([t("xrh"),...rlist().map(x=>[dk(x.t),x.co,x.pr,x.rj||"",x.sg&&!x.sg.startsWith("data:")?x.sg:""])],`${hn()}-Receiving-${stamp()}.csv`)}
+
+const SB_URL="https://jledpcjcvuurfdnqkiqd.supabase.co",SB_KEY="sb_publishable_LXeG-ob6uNPAObQe7BZ7vA__I1n7jF7";
+const CO=["findings","monthly","receipts"],S={findings:{},monthly:{},receipts:{}},LS={};
+let sb=null,prof=null,PR=[],PENDING=new Set(),IDB=null,syncing=false,pulling=false,again=false,AUTHM="in",ADMOPEN=false,RT=null,TM=null,booted=false,OLD=0,OBM=[],OBK=0,lst=false;
+const emit=c=>(LS[c]||[]).forEach(f=>f());
+const approved=()=>!!prof&&(prof.role==="member"||prof.role==="admin");
+const netErr=e=>!navigator.onLine||/fetch|network|load failed|timeout/i.test((e&&e.message)||"");
+const authErr=r=>r.status===401||/jwt|token|not authenticated/i.test((r.error&&r.error.message)||"");
+function lget(k){try{return JSON.parse(localStorage.getItem("insp_"+k)||"null")}catch(e){return null}}
+function lset(k,v){try{localStorage.setItem("insp_"+k,JSON.stringify(v))}catch(e){}}
+Object.assign(T.ar,{si:"تسجيل الدخول",su:"إنشاء حساب",fn:"الاسم",em:"البريد الإلكتروني",pwl:"كلمة المرور",swi:"ليس لديك حساب؟ أنشئ حساباً",swu:"لديك حساب؟ سجّل الدخول",pw:"في انتظار موافقة المدير",pwd:"تم إنشاء حسابك. بعد أن يوافق عليه المدير تستطيع الدخول.",rf:"تحديث",lo2:"خروج",rjd:"تم رفض طلبك. تواصل مع المدير.",authneed:"اكتب الاسم والبريد الصحيح وكلمة مرور من 6 أحرف على الأقل",confm:"تم إنشاء الحساب. أكّد بريدك من الرسالة ثم سجّل الدخول.",badcred:"البريد أو كلمة المرور غير صحيحة",exists:"هذا البريد مسجّل من قبل",netbad:"تعذر الاتصال. تأكد من الإنترنت.",usr:"المستخدمون",req:"طلب",rm2:"إزالة",rjc:"مرفوضون",unsent:"توجد تعديلات لم تُرفع بعد. اتصل بالإنترنت ثم حاول مرة أخرى.",denied:"لا تملك صلاحية تعديل هذا العنصر",loadfail:"تعذر تحميل مكتبة الاتصال. افتح التطبيق مرة واحدة بالإنترنت.",impd:"يوجد على هذا الجهاز عدد من البيانات القديمة غير المرفوعة للسيرفر",impb:"رفع بيانات هذا الجهاز"});
+Object.assign(T.en,{si:"Sign in",su:"Create account",fn:"Name",em:"Email",pwl:"Password",swi:"No account? Create one",swu:"Have an account? Sign in",pw:"Waiting for manager approval",pwd:"Your account was created. You can enter once the manager approves it.",rf:"Refresh",lo2:"Sign out",rjd:"Your request was declined. Contact the manager.",authneed:"Enter your name, a valid email and a password of at least 6 characters",confm:"Account created. Confirm your email from the message, then sign in.",badcred:"Incorrect email or password",exists:"This email is already registered",netbad:"Cannot connect. Check your internet.",usr:"Users",req:"requests",rm2:"Remove",rjc:"Declined",unsent:"Some changes are not uploaded yet. Connect to the internet and try again.",denied:"You cannot edit this item",loadfail:"Could not load the connection library. Open the app once with internet.",impd:"This device has older data that was not uploaded to the server",impb:"Upload this device's data"});
+function idbOpen(){return new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error("no idb"));const r=indexedDB.open("inspsync",1);r.onupgradeneeded=()=>{const d=r.result;for(const c of CO)d.createObjectStore(c);d.createObjectStore("outbox",{autoIncrement:true});d.createObjectStore("meta")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+const st=(s,m)=>IDB.transaction(s,m||"readonly").objectStore(s);
+const rqp=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const iAll=s=>new Promise((res,rej)=>{const o={},c=st(s).openCursor();c.onsuccess=()=>{const u=c.result;if(u){o[u.key]=u.value;u.continue()}else res(o)};c.onerror=()=>rej(c.error)});
+const iPut=(s,k,v)=>{try{return IDB?rqp(st(s,"readwrite").put(v,k)).catch(()=>{}):Promise.resolve()}catch(e){return Promise.resolve()}};
+const iDel=(s,k)=>{try{return IDB?rqp(st(s,"readwrite").delete(k)).catch(()=>{}):Promise.resolve()}catch(e){return Promise.resolve()}};
+const iClr=s=>{try{return IDB?rqp(st(s,"readwrite").clear()).catch(()=>{}):Promise.resolve()}catch(e){return Promise.resolve()}};
+const obAdd=op=>{try{return IDB?rqp(st("outbox","readwrite").add(op)).catch(()=>{}):(OBM.push([++OBK,op]),Promise.resolve())}catch(e){OBM.push([++OBK,op]);return Promise.resolve()}};
+const obAll=async()=>IDB?Object.entries(await iAll("outbox")).map(([k,v])=>[+k,v]):[...OBM];
+const obDel=k=>IDB?iDel("outbox",k):(OBM=OBM.filter(x=>x[0]!==k),Promise.resolve());
+const metaGet=async k=>IDB?rqp(st("meta").get(k)).catch(()=>null):lget("m_"+k);
+const metaSet=(k,v)=>IDB?iPut("meta",k,v):(lset("m_"+k,v),Promise.resolve());
+function mkdb(){
+ const snap=c=>({docs:Object.entries(S[c]||{}).map(([id,v])=>({id,data:()=>v}))});
+ const q=async(c,id,op)=>{await obAdd({c,id,...op});PENDING.add(c+"/"+id);gate();flush()};
+ return{collection:c=>({onSnapshot(cb){(LS[c]=LS[c]||[]).push(()=>cb(snap(c)));cb(snap(c));return()=>{}}}),
+  doc:p=>{const[c,id]=p.split("/");const put=async d=>{S[c][id]=d;emit(c);await iPut(c,id,d);await q(c,id,{d})};return{
+   set:put,update:d=>put({...(S[c][id]||{}),...d}),
+   delete:async()=>{delete S[c][id];emit(c);await iDel(c,id);await q(c,id,{del:true})}}}}}
+async function applyRow(c,r){if(r.deleted){if(S[c][r.id]){delete S[c][r.id];await iDel(c,r.id);return true}return false}S[c][r.id]=r.d;await iPut(c,r.id,r.d);return true}
+async function flush(){
+ if(syncing||!sb||!approved()||!navigator.onLine)return;syncing=true;
+ try{for(const[k,op]of await obAll()){
+   const r=op.del?await sb.from(op.c).update({deleted:true}).eq("id",op.id):await sb.from(op.c).upsert({id:op.id,d:op.d,deleted:false},{onConflict:"id"});
+   if(r.error){if(netErr(r.error)||authErr(r))break;
+    toast(t("denied"));const g=await sb.from(op.c).select("id,d,deleted").eq("id",op.id).maybeSingle();
+    if(g.data){await applyRow(op.c,g.data)}else if(S[op.c][op.id]){delete S[op.c][op.id];await iDel(op.c,op.id)}emit(op.c)}
+   await obDel(k)}
+ }catch(e){}
+ try{PENDING=new Set((await obAll()).map(([,o])=>o.c+"/"+o.id))}catch(e){}
+ syncing=false;gate();pull()}
+async function pull(){
+ if(!sb||!approved()||!navigator.onLine)return;if(pulling){again=true;return}pulling=true;
+ try{for(const c of CO){let cur=(await metaGet("cur_"+c))||"1970-01-01T00:00:00+00:00";
+   for(;;){const{data,error}=await sb.from(c).select("id,d,deleted,updated_at").gte("updated_at",cur).order("updated_at").limit(300);
+    if(!approved()||error||!data||!data.length)break;let ch=false;
+    for(const r of data)if(!PENDING.has(c+"/"+r.id))ch=(await applyRow(c,r))||ch;
+    if(ch)emit(c);const last=data[data.length-1].updated_at;
+    if(data.length<300||last===cur){cur=last;break}cur=last}
+   await metaSet("cur_"+c,cur)}
+ }catch(e){}
+ pulling=false;if(again){again=false;pull()}}
+async function loadPR(){if(!sb||!approved())return;try{const{data,error}=await sb.from("profiles").select("id,email,name,role,created_at").order("created_at");if(error||!data)return;PR=data;PR.forEach(p=>NM[p.id]={id:p.id,name:p.name||String(p.email||"").split("@")[0]});
+ const m=PR.find(p=>p.id===me);if(m&&prof&&m.role!==prof.role){prof=m;lset("prof",prof);apply();return}render()}catch(e){}}
+function startSync(){
+ if(!TM)TM=setInterval(()=>{flush();pull()},30000);
+ if(!lst){lst=true;addEventListener("online",()=>{flush();pull();loadPR()});document.addEventListener("visibilitychange",()=>{if(!document.hidden&&approved()){flush();pull();loadPR()}})}
+ if(!RT){try{const ch=sb.channel("insp");for(const c of CO)ch.on("postgres_changes",{event:"*",schema:"public",table:c},()=>pull());ch.on("postgres_changes",{event:"*",schema:"public",table:"profiles"},()=>{loadProf()});RT=ch.subscribe()}catch(e){}}}
+function stopSync(){if(TM){clearInterval(TM);TM=null}if(RT){try{sb.removeChannel(RT)}catch(e){}RT=null}}
+function apply(){own=!!prof&&prof.role==="admin";if(approved()){startSync();flush();pull();loadPR();if(!apply.o){apply.o=1;chkOld()}}else stopSync();authUI.s="";render()}
+async function loadProf(){
+ try{const{data,error}=await sb.from("profiles").select("*").eq("id",me).maybeSingle();if(error)throw error;prof=data||null;if(prof)lset("prof",prof)}
+ catch(e){const c=lget("prof");if(c&&c.id===me)prof=c}
+ booted=true;apply()}
+async function loadSession(){
+ let ses=null,err=null;try{const r=await sb.auth.getSession();ses=r.data&&r.data.session;err=r.error}catch(e){err=e}
+ if(!ses){const c=lget("prof");if(c&&c.id&&(err||!navigator.onLine)&&(c.role==="member"||c.role==="admin")){me=c.id;prof=c;booted=true;apply();return}
+  me=null;prof=null;booted=true;authUI.s="";render();return}
+ me=ses.user.id;await loadProf()}
+function swAuth(){AUTHM=AUTHM==="in"?"up":"in";authUI.s="";authUI()}
+const amsg=e=>{const m=(e&&e.message)||"";return/invalid login/i.test(m)?t("badcred"):/already registered/i.test(m)?t("exists"):/fetch|network/i.test(m)?t("netbad"):m}
+async function doAuth(){
+ const e=$("ae").value.trim().toLowerCase(),p=$("ap").value,er=$("aer"),up=AUTHM==="up",n=up?$("an").value.trim():"";
+ er.style.color="var(--no)";
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)||p.length<6||(up&&!n)){er.textContent=t("authneed");return}
+ $("abt").disabled=true;er.textContent=t("ld");
+ try{const r=up?await sb.auth.signUp({email:e,password:p,options:{data:{name:n}}}):await sb.auth.signInWithPassword({email:e,password:p});
+  if(r.error){er.textContent=amsg(r.error);$("abt").disabled=false;return}
+  if(up&&!(r.data&&r.data.session)){er.style.color="var(--ok)";er.textContent=t("confm");$("abt").disabled=false}
+ }catch(x){er.textContent=t("netbad");$("abt").disabled=false}}
+async function so(){
+ await flush();if(PENDING.size){toast(t("unsent"));return}
+ prof=null;me=null;PR=[];own=false;apply.o=0;AUTHM="in";stopSync();
+ try{await sb.auth.signOut()}catch(e){}
+ for(let i=0;i<40&&(pulling||syncing);i++)await new Promise(r=>setTimeout(r,50));
+ lset("prof",null);
+ for(const c of CO){S[c]={};await iClr(c);emit(c)}await iClr("meta");
+ authUI.s="";render()}
+function authUI(){
+ const r=prof&&prof.role,sig=[AUTHM,me,r,L,!!sb,booted].join("|");if(authUI.s===sig)return;authUI.s=sig;
+ const c=$("authc"),out=`<button class="btn" onclick="so()">${t("lo2")}</button>`;
+ if(!sb){c.innerHTML=`<div class="emp">${booted?t("loadfail"):t("ld")}</div>`;return}
+ if(!booted){c.innerHTML=`<div class="emp">${t("ld")}</div>`;return}
+ if(me&&r==="pending"){c.innerHTML=`<b>${t("pw")}</b><p>${t("pwd")}</p><div class="row"><button class="btn p" onclick="loadSession()">${t("rf")}</button>${out}</div>`;return}
+ if(me&&r==="rejected"){c.innerHTML=`<b>${t("rjd")}</b><div class="row">${out}</div>`;return}
+ if(me&&!prof){c.innerHTML=`<div class="emp">${t("ld")}</div><div class="row" style="justify-content:center"><button class="btn p" onclick="loadSession()">${t("rf")}</button>${out}</div>`;return}
+ const up=AUTHM==="up";
+ c.innerHTML=`<b>${t(up?"su":"si")}</b>${up?`<label for="an">${t("fn")}</label><input type="text" id="an" autocomplete="name">`:""}<label for="ae">${t("em")}</label><input type="email" id="ae" dir="ltr" autocomplete="email" inputmode="email"><label for="ap">${t("pwl")}</label><input type="password" id="ap" dir="ltr" autocomplete="${up?"new-password":"current-password"}"><div class="meta" id="aer" style="color:var(--no);margin-top:8px;min-height:18px"></div><div class="row"><button class="btn p" id="abt" onclick="doAuth()">${t(up?"su":"si")}</button><button class="btn" onclick="swAuth()">${t(up?"swu":"swi")}</button></div>`}
+function gate(){
+ const ok=approved();
+ $("app").style.display=ok?"":"none";$("tabs").style.display=ok?"":"none";$("hs").style.display=ok?"":"none";$("auth").style.display=ok?"none":"";
+ $("who").innerHTML=ok?`${esc(nm(me)==="…"?(prof.name||String(prof.email||"").split("@")[0]):nm(me))} · ${t(prof.role==="admin"?"ow":"mem")}${PENDING.size?` · ⏳ ${PENDING.size}`:""} · <a href="#" onclick="so();return false" style="color:inherit;text-decoration:underline">${t("lo2")}</a>`:"";
+ const im=$("imp");im.hidden=!(ok&&OLD>0);if(ok&&OLD>0)im.innerHTML=`<div>${t("impd")} (${OLD})</div><div class="row"><button class="btn p" onclick="impOld()">${t("impb")}</button></div>`;
+ if(ok)adm();else{$("adm").hidden=true;authUI()}}
+function adm(){
+ const a=$("adm");if(!(prof&&prof.role==="admin")){a.hidden=true;return}
+ const pe=PR.filter(p=>p.role==="pending"),mb=PR.filter(p=>p.role==="member"||p.role==="admin"),rj=PR.filter(p=>p.role==="rejected");
+ const nf=p=>esc(p.name||String(p.email||"").split("@")[0]),row=(p,b)=>`<div class="att"><div><b>${nf(p)}</b><div class="meta" dir="ltr">${esc(p.email||"")}</div></div><div class="row" style="margin:0">${b}</div></div>`;
+ const bt=(id,r,k)=>`<button class="btn s${r==="member"?" p":""}" data-id="${esc(id)}" data-r="${r}" onclick="setRole(this.dataset.id,this.dataset.r)">${t(k)}</button>`;
+ const html=`<summary><b>${t("usr")} (${mb.length})</b>${pe.length?` <span class="age">${pe.length} ${t("req")}</span>`:""}</summary>`+pe.map(p=>row(p,bt(p.id,"member","ap")+bt(p.id,"rejected","rj"))).join("")+mb.map(p=>row(p,p.id===me?`<span class="meta">${t("ow")}</span>`:bt(p.id,"rejected","rm2"))).join("")+(rj.length?`<div class="meta" style="margin-top:8px">${t("rjc")}</div>`+rj.map(p=>row(p,bt(p.id,"member","ap"))).join(""):"");
+ a.hidden=false;if(a.dataset.h!==html){a.dataset.h=html;a.innerHTML=html}
+ if(pe.length>(adm.lp||0))ADMOPEN=true;adm.lp=pe.length;if(a.open!==ADMOPEN)a.open=ADMOPEN}
+async function setRole(id,r){try{await sb.from("profiles").update({role:r}).eq("id",id)}catch(e){}loadPR()}
+async function chkOld(){try{if(!indexedDB.databases)return;const l=await indexedDB.databases();if(!l.some(d=>d.name==="inspdb"))return;
+ const o=await new Promise((res,rej)=>{const r=indexedDB.open("inspdb");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()});let n=0;
+ for(const s of CO)if(o.objectStoreNames.contains(s))n+=await rqp(o.transaction(s).objectStore(s).count());o.close();OLD=n;gate()}catch(e){}}
+async function impOld(){try{const o=await new Promise((res,rej)=>{const r=indexedDB.open("inspdb");r.onsuccess=()=>res(r.result);r.onerror=()=>rej()});
+ for(const s of CO){if(!o.objectStoreNames.contains(s))continue;const all=await new Promise(res=>{const m={},c=o.transaction(s).objectStore(s).openCursor();c.onsuccess=()=>{const u=c.result;if(u){m[u.key]=u.value;u.continue()}else res(m)}});
+  for(const[k,v]of Object.entries(all))await db.doc(s+"/"+k).set({...v,b:me})}
+ o.close();indexedDB.deleteDatabase("inspdb");OLD=0;gate();toast(t("fok"))}catch(e){}}
+async function init(){
+ try{IDB=await idbOpen();for(const c of CO)S[c]=await iAll(c);PENDING=new Set((await obAll()).map(([,o])=>o.c+"/"+o.id))}catch(e){IDB=null}
+ db=mkdb();usr={profiles:async()=>({}),search:async()=>[]};
+ db.collection("findings").onSnapshot(s=>{ready=true;F=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+ db.collection("receipts").onSnapshot(s=>{RC=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+ db.collection("monthly").onSnapshot(s=>{MR=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+ if(!window.supabase){booted=true;render();return}
+ try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){booted=true;render();return}
+ sb.auth.onAuthStateChange(ev=>{if(ev==="INITIAL_SESSION"||ev==="TOKEN_REFRESHED")return;setTimeout(loadSession,0)});
+ setInterval(()=>{if(sb&&me&&prof&&prof.role==="pending")loadSession()},15000);
+ await loadSession()}
 
 ui();setInterval(clock,30000);init();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
