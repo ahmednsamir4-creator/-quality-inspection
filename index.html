@@ -148,7 +148,7 @@ details.card>summary::-webkit-details-marker{display:none}
   <div class="stat" id="stat"></div>
   <div class="card">
    <div class="top"><b id="tLs"></b><div class="row" style="margin:0"><button class="btn s" id="bCsv" onclick="xf()"></button><button class="btn p s" onclick="pdf()" id="bPdf"></button></div></div>
-   <div class="row" style="margin:6px 0"><button class="btn s" id="bIm" onclick="$('impf').click()"></button><button class="btn s" id="bTp" onclick="xtpl()"></button><input type="file" id="impf" hidden accept=".csv,.txt,text/csv" onchange="impcsv(this)"></div>
+   <div class="row" style="margin:6px 0"><input type="file" id="impf" hidden accept=".csv,.txt,text/csv" onchange="impcsv(this)"></div>
    <div class="tools"><input type="search" id="q" oninput="render()" autocomplete="off"><select id="fst" onchange="render()"></select></div>
    <div class="seg chips" id="fs"></div>
    <div id="ls"></div>
@@ -481,6 +481,33 @@ const H_=h=>H[h];
 
 let _day=dk(Date.now());setInterval(()=>{const d=dk(Date.now());if(d!==_day){_day=d;render()}},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){const d=dk(Date.now());if(d!==_day){_day=d;render()}}});
 
+/* رسالة ترحيب يومية */
+const WJ=["الثلاجة اللي بتسرّب مش بتبكي، دي بتحاول تلفت انتباهك.","الجودة مش صدفة، بس ملاحظة الصبح ممكن تبقى.","كل ملاحظة بتتقفل، فيه شفاط غاز في مكان ما بيتنفس.","المخازن بيقولوا إنهم منظمين، لحد ما تفتح الباب.","ملاحظة النهارده أحسن من ملاحظة التفتيش الخارجي بكرة.","القهوة جاهزة؟ الملاحظات ما بتستناش.","الأرضية النضيفة مش بتتكلم، بس بتتشكر.","الصرصار مش بيحب التفتيش، وده أكبر دليل إنك شغال صح.","اللي بيقفل ملاحظة النهارده، بينام مرتاح الليلة.","التلاجة بتحب الحرارة المضبوطة زي ما بتحب إنت الشاي المظبوط.","المطبخ نضيف لما تيجي، ونضيف أكتر لما تمشي.","التفتيش مش مطاردة، بس ممكن نعمله بسرعة.","فيه ملاحظة بتقول: أنا هنا من أمس، فين المتابعة؟","السلامة الغذائية مش رفاهية، بس القهوة لازم.","المخزن المنظّم بيدّي ابتسامة، والمرتب بيدّي إشادة.","كل مكان محتاج مفتش شاطر، وأنت المقصود.","الستيورد بيغسل الأطباق، وإنت بتغسل المخاطر.","اللي بيسجّل الملاحظة بصورة، مش محتاج يقنع حد.","الماء المتسرّب مش هيقفل لوحده، حتى لو استنيته.","الوقاية خير من العلاج، والعلاج خير من التقرير المتأخر.","لو اللمبة بتضوّي بالعافية، سجّلها قبل ما تنام.","الإيجاز في الملاحظة بلاغة، والتفصيل في التصوير مهم.","الجودة بتبتدي من الباب، وبتخلص عند العميل.","شوية ابتسامة، وملاحظة واضحة، ويوم ممتاز.","النظافة مش شغلة يوم، بس النهارده ممكن تبدأ.","الميزان العادل مفيش حاجة تغشه، حتى الملاحظات.","فيه مطبخ منتظر يتسجّل له إنجاز النهارده.","ماحدش بيحب يتفتش، بس الكل بيحب النتيجة.","شغلك ورا الكواليس، بس نتيجته قدام الضيوف.","اليوم ده فرصة لتقفل ملاحظة عمرها أسبوع."];
+function wlcm(){try{
+ if(typeof approved!=="function"||!approved()||!prof)return;
+ const day=dk(Date.now()),key="wl_"+me;
+ try{if(localStorage.getItem(key)===day)return}catch(e){}
+ if(document.getElementById("wlb"))return;
+ const adm_=prof.role==="admin",h=new Date().getHours();
+ let nm_=String(prof.name||String(prof.email||"").split("@")[0]||"").trim();
+ nm_=nm_.replace(/^(د\.?\s*|دكتور(ة)?\s+)/,"");
+ const nme="دكتور "+nm_;
+ const gr=h<12?"صباح الفل":h<18?"نهارك سعيد":"مساء الخير",ic=h<12?"☀️":h<18?"🌤️":"🌙";
+ const mg=h<12?"بيصبّح عليك":h<18?"بيسلّم عليك":"بيمسّي عليك";
+ const A=AL?AL():[],mine=A.filter(x=>x.b===me),td=mine.filter(x=>dk(x.t)===day).length,op=mine.filter(x=>x.s!==0).length;
+ const jk=WJ[(Math.floor(Date.now()/864e5)+[...String(me)].reduce((a,c)=>a+c.charCodeAt(0),0))%WJ.length];
+ let lines;
+ if(adm_){const pe=(typeof PR!=="undefined"?PR:[]).filter(p=>p.role==="pending").length,all=A.filter(x=>x.s!==0).length;
+  lines=`<div>${all} ملاحظة غير مقفولة في الفندقين${pe?`، و${pe} ${pe>1?"طلبات":"طلب"} مستنيين موافقتك`:""}.</div>`}
+ else lines=`<div>${td?`سجّلت النهارده ${td} ${td>2&&td<11?"ملاحظات":"ملاحظة"}`:"لسه ما سجّلتش ملاحظات النهارده"}${op?`، وعندك ${op} ${op>2&&op<11?"ملاحظات":"ملاحظة"} لسه مفتوحة`:op===0&&mine.length?"، وكل ملاحظاتك اتقفلت 👏":""}.</div><div style="margin-top:6px">دكتور أحمد مديرك ${mg} 🤝</div>`;
+ const d=document.createElement("div");d.id="wlb";
+ d.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:20px;direction:rtl";
+ d.innerHTML=`<div style="background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:18px;max-width:380px;width:100%;padding:22px 20px;box-shadow:0 12px 40px rgba(0,0,0,.35);text-align:center"><div style="font-size:38px">${ic}</div><div style="font-size:19px;font-weight:700;margin:6px 0">${gr} يا ${esc(nme)}</div><div style="font-size:14.5px;line-height:1.9">${lines}</div><div style="margin:12px 0 4px;padding:10px;border-radius:12px;background:var(--soft);font-size:13.5px;line-height:1.8">${esc(jk)}</div><button class="btn p" id="wlo" style="margin-top:12px;min-width:140px">يلا نبدأ</button></div>`;
+ document.body.appendChild(d);
+ const cl=()=>{try{localStorage.setItem(key,day)}catch(e){}d.remove()};
+ $("wlo").onclick=cl;d.addEventListener("click",e=>{if(e.target===d)cl()});
+}catch(e){console.error("wlcm",e)}}
+
 /* ---- GM monthly report ---- */
 const MAR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],MEN=["January","February","March","April","May","June","July","August","September","October","November","December"];
 const TH={pest:{a:"مكافحة الحشرات",e:"Pest control",r:/ذباب|حشر|صراصير|صرصار|فئران|فار|نمل|\bfly\b|flies|pest|cockroach|rodent|\brat\b|mice|\bant/i,ra:"تكثيف زيارات المكافحة وفحص منافذ الدخول ومصادر الجذب.",re:"Intensify pest-control visits and inspect entry points and attractants."},
@@ -636,7 +663,7 @@ function gate(){
  $("app").style.display=ok?"":"none";$("tabs").style.display=ok?"":"none";$("hs").style.display=ok?"":"none";$("auth").style.display=ok?"none":"";
  $("who").innerHTML=ok?`${esc(nm(me)==="…"?(prof.name||String(prof.email||"").split("@")[0]):nm(me))} · ${t(prof.role==="admin"?"ow":"mem")}${PENDING.size?` · ⏳ ${PENDING.size}`:""} · <a href="#" onclick="so();return false" style="color:inherit;text-decoration:underline">${t("lo2")}</a>`:"";
  const im=$("imp");im.hidden=!(ok&&OLD>0);if(ok&&OLD>0)im.innerHTML=`<div>${t("impd")} (${OLD})</div><div class="row"><button class="btn p" onclick="impOld()">${t("impb")}</button></div>`;
- if(ok)adm();else{$("adm").hidden=true;authUI()}}
+ if(ok){adm();setTimeout(()=>{try{wlcm()}catch(e){}},1500)}else{$("adm").hidden=true;authUI()}}
 function adm(){
  const a=$("adm");if(!(prof&&prof.role==="admin")){a.hidden=true;return}
  const pe=PR.filter(p=>p.role==="pending"),mb=PR.filter(p=>p.role==="member"||p.role==="admin"),rj=PR.filter(p=>p.role==="rejected");
