@@ -106,6 +106,9 @@ textarea{min-height:84px;resize:vertical}
 details.card>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:32px}
 details.card>summary::-webkit-details-marker{display:none}
 
+.tag.ext{background:#6d4fc2}
+#edd1 label,#icsv label{font-weight:400}
+
 </style>
 </head>
 <body>
@@ -122,6 +125,7 @@ details.card>summary::-webkit-details-marker{display:none}
   <details class="card" id="adm" ontoggle="ADMOPEN=this.open" hidden></details>
   <div class="card" id="imp" hidden></div>
   <div class="dbar"><b id="tDv"></b><select id="dpr" onchange="render()"></select></div>
+  <div class="card" id="gmc"><b id="gmT"></b><div class="row" style="margin-top:8px"><input type="month" id="gmm" style="flex:1"><button class="btn p" id="gmB" onclick="gmpdf()"></button></div><div class="meta" id="gmH" style="margin-top:6px"></div></div>
   <div class="card" id="dov"></div>
   <div class="card" id="dat" hidden></div>
   <div class="card" id="ddp"></div>
@@ -134,6 +138,8 @@ details.card>summary::-webkit-details-marker{display:none}
    <input type="file" accept="image/*" multiple id="ph"><div class="pvw" id="pvs"></div>
    <label id="lCm"></label><textarea id="cm"></textarea>
    <label id="lLo"></label><input type="text" id="lo">
+   <label id="lSrc"></label><input type="text" id="isrc" list="srcl" autocomplete="off"><datalist id="srcl"><option value="Intertek"></datalist>
+   <label id="lDt"></label><input type="date" id="idt">
    <label id="lDe"></label><div class="st" id="de"></div>
    <label id="lSt"></label><div class="st" id="st"></div>
    <div id="icw" style="display:none"><label id="lIa"></label><textarea id="ica"></textarea></div>
@@ -142,6 +148,7 @@ details.card>summary::-webkit-details-marker{display:none}
   <div class="stat" id="stat"></div>
   <div class="card">
    <div class="top"><b id="tLs"></b><div class="row" style="margin:0"><button class="btn s" id="bCsv" onclick="xf()"></button><button class="btn p s" onclick="pdf()" id="bPdf"></button></div></div>
+   <div class="row" style="margin:6px 0"><button class="btn s" id="bIm" onclick="$('impf').click()"></button><button class="btn s" id="bTp" onclick="xtpl()"></button><input type="file" id="impf" hidden accept=".csv,.txt,text/csv" onchange="impcsv(this)"></div>
    <div class="tools"><input type="search" id="q" oninput="render()" autocomplete="off"><select id="fst" onchange="render()"></select></div>
    <div class="seg chips" id="fs"></div>
    <div id="ls"></div>
@@ -275,7 +282,7 @@ const prow=(k,v)=>`<tr><td style="width:150px;font-weight:700;background:#eef6f7
 const lns=a=>a.filter(Boolean).map(([k,v])=>`<div style="margin-bottom:4px"><b>${k}:</b> ${v}</div>`).join("");
 const pcol=x=>{const a=pl(x);if(!a.length)return"";return a.length===1?`<img src="${a[0]}" style="width:330px;height:250px;object-fit:cover;border-radius:6px;flex:none">`:`<div style="display:flex;flex-wrap:wrap;gap:6px;width:330px;flex:none">${a.map(u=>`<img src="${u}" style="width:162px;height:122px;object-fit:cover;border-radius:6px">`).join("")}</div>`};
 const pcard=(x,l)=>`<div style="display:flex;gap:14px;align-items:flex-start;border:1px solid #9bb;border-radius:8px;padding:10px;margin-bottom:12px">${pcol(x)}<div style="flex:1;font-size:14px;line-height:1.7">${lns(l)}</div></div>`;
-function item(x){return pcard(x,[[t("nt"),esc(x.c)],[t("lo"),esc(x.l)],[t("rd"),dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")],[t("dtl"),rdt(x)],[t("stl"),`<b style="color:${["#1f8a4c","#c93a3a","#c77b0a"][x.s]}">${t("s")[x.s]}</b>`],x.s===0&&(x.rp!==undefined||x.ca!==undefined)?[t("ca"),esc(x.ca||"—")]:null,x.rp!==undefined?[t("rp"),x.rp?t("yes"):t("no")]:null,[t("by"),esc(nm(x.b))]])}
+function item(x){return pcard(x,[[t("nt"),esc(x.c)],[t("lo"),esc(x.l)],[t("rd"),dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")],[t("dtl"),rdt(x)],[t("stl"),`<b style="color:${["#1f8a4c","#c93a3a","#c77b0a"][x.s]}">${t("s")[x.s]}</b>`],x.s===0&&(x.rp!==undefined||x.ca!==undefined)?[t("ca"),esc(x.ca||"—")]:null,x.rp!==undefined?[t("rp"),x.rp?t("yes"):t("no")]:null,x.src?[t("srcx"),esc(x.src)]:null,[t("by"),esc(nm(x.b))]])}
 function mui(){
  [["tMf","mfT"],["lMc","nt"],["lMl","lo"],["lMp","rd"],["lMdt","mdl"],["lMs","stl"],["lMa","ca"],["lIa","ca"],["lMr","rp2"],["lMph","ph"],["bMs","btn"],["tMl","ls"]].forEach(([i,k])=>$(i).textContent=t(k));
  const dsel=[...document.querySelectorAll("input[name=mdc]:checked")].map(i=>i.value);$("mdp").innerHTML=t("d").map((n,i)=>`<label><input type="checkbox" name="mdc" value="${i}" ${dsel.includes(String(i))?"checked":""}>${n}</label>`).join("");
@@ -298,10 +305,10 @@ function ask(msg,val,fn){let b=$("cfb");if(b)b.remove();b=document.createElement
  b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;width:100%;max-width:340px;text-align:center"><div style="margin-bottom:10px;font-weight:700">${msg}</div><input type="text" id="ci" value="${esc(val)}" style="margin-bottom:12px"><div class="row" style="justify-content:center"><button class="btn p" id="cy">${t("sv")}</button><button class="btn" id="cn">${t("cancel")}</button></div></div>`;
  document.body.appendChild(b);$("cn").onclick=()=>b.remove();$("cy").onclick=()=>{const v=$("ci").value.trim();b.remove();fn(v)}}
 const cl=k=>k==="f"?"findings":"monthly";
-function mcs(i,v,k){db.doc(cl(k)+"/"+i).update({s:+v}).then(()=>{if(v==="0")mce(i,k)}).catch(()=>{})}
+function mcs(i,v,k){db.doc(cl(k)+"/"+i).update({s:+v,cd:v==="0"?Date.now():0}).then(()=>{if(v==="0")mce(i,k)}).catch(()=>{})}
 function mce(i,k){const x=(k==="f"?F:MR).find(y=>y.i===i);ask(t("ca"),(x&&x.ca)||"",v=>db.doc(cl(k)+"/"+i).update({ca:v}))}
 function mrm(i,k){cf(t("cf"),()=>db.doc(cl(k)+"/"+i).delete().catch(()=>{}))}
-function mr2(){const l=mlist().filter(x=>mq(x,$("mq").value.trim())&&($("mfst").value===""||x.s===+$("mfst").value));$("ml").innerHTML=l.length?l.map(x=>`<div class="it">${phs(x)}<div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(x.l)}</b>${x.rp?` <span class="tag open">${t("rp")}</span>`:""}</div><div>${esc(x.c)}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")} · ${rdt(x)} · ${t("by")}: ${esc(nm(x.b))} · ${t(x._k==="f"?"srcF":"srcM")}</div>${x.s===0?`<div class="meta">${t("ca")}: ${esc(x.ca||"—")}</div>`:""}${role()==="a"||x.b===me?`<div class="row"><select onchange="mcs('${x.i}',this.value,'${x._k}')">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select>${x.s===0?`<button class="btn s" onclick="mce('${x.i}','${x._k}')">${t("edc")}</button>`:""}<button class="btn s" onclick="edf('${x.i}','${x._k}')">${t("edb")}</button><button class="btn s" onclick="mrm('${x.i}','${x._k}')">${t("del")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${t("none")}</div>`}
+function mr2(){const l=mlist().filter(x=>mq(x,$("mq").value.trim())&&($("mfst").value===""||x.s===+$("mfst").value));$("ml").innerHTML=l.length?l.map(x=>`<div class="it">${phs(x)}<div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(x.l)}</b>${x.src?` <span class="tag ext">${esc(x.src)}</span>`:""}${x.rp?` <span class="tag open">${t("rp")}</span>`:""}</div><div>${esc(x.c)}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")} · ${rdt(x)} · ${t("by")}: ${esc(nm(x.b))} · ${t(x._k==="f"?"srcF":"srcM")}</div>${x.s===0?`<div class="meta">${t("ca")}: ${esc(x.ca||"—")}</div>`:""}${role()==="a"||x.b===me?`<div class="row"><select onchange="mcs('${x.i}',this.value,'${x._k}')">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select>${x.s===0?`<button class="btn s" onclick="mce('${x.i}','${x._k}')">${t("edc")}</button>`:""}<button class="btn s" onclick="edf('${x.i}','${x._k}')">${t("edb")}</button><button class="btn s" onclick="mrm('${x.i}','${x._k}')">${t("del")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${t("none")}</div>`}
 function tg(){showSet=!showSet;adm()}
 function addm(){const e=$("em").value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)){$("em").value="";$("em").placeholder=t("bad");return}db.doc("allow/"+e).set({t:Date.now()});$("em").value=""}
 function rma(e){db.doc("allow/"+e).delete()}
@@ -318,9 +325,9 @@ tabs();rr();mprev();mr2();gate();dash();const a=F.filter(x=>x.h===hot).sort((x,y
  $("stat").innerHTML=t("d").map((n,i)=>`<div>${n}<b>${c(i)}</b></div>`).join("");
  $("fs").innerHTML=`<button class="${dep===-1?"on":""}" onclick="sf(-1)">${t("all")} (${a.length})</button>`+t("d").map((n,i)=>`<button class="${dep===i?"on":""}" onclick="sf(${i})">${n} (${c(i)})</button>`).join("");
  const f=fl().sort((x,y)=>y.t-x.t);$("tLs").textContent=t("ls")+" ("+f.length+")";
- $("ls").innerHTML=f.length?f.map(x=>`<div class="it">${phs(x)}<div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(x.l)}</b></div><div>${esc(x.c)}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")} · ${fmt(new Date(x.t),{weekday:"long",year:"numeric",month:"short",day:"numeric"})} · ${t("by")}: ${esc(nm(x.b))}</div>${x.s===0&&x.ca!==undefined?`<div class="meta">${t("ca")}: ${esc(x.ca||"—")}</div>`:""}${role()==="a"||x.b===me?`<div class="row"><select onchange="cs('${x.i}',this.value)">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select>${x.s===0?`<button class="btn s" onclick="fce('${x.i}')">${t("edc")}</button>`:""}<button class="btn s" onclick="edf('${x.i}','f')">${t("edb")}</button><button class="btn s" onclick="rm('${x.i}')">${t("del")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${t("none")}</div>`;if(dep===-2)$("ls").innerHTML=`<div class="emp">${t("pick")}</div>`;
+ $("ls").innerHTML=f.length?f.map(x=>`<div class="it">${phs(x)}<div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(x.l)}</b>${x.src?` <span class="tag ext">${esc(x.src)}</span>`:""}</div><div>${esc(x.c)}</div><div class="meta">${dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(L==="ar"?"، ":", ")} · ${fmt(new Date(x.t),{weekday:"long",year:"numeric",month:"short",day:"numeric"})} · ${t("by")}: ${esc(nm(x.b))}</div>${x.s===0&&x.ca!==undefined?`<div class="meta">${t("ca")}: ${esc(x.ca||"—")}</div>`:""}${role()==="a"||x.b===me?`<div class="row"><select onchange="cs('${x.i}',this.value)">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select>${x.s===0?`<button class="btn s" onclick="fce('${x.i}')">${t("edc")}</button>`:""}<button class="btn s" onclick="edf('${x.i}','f')">${t("edb")}</button><button class="btn s" onclick="rm('${x.i}')">${t("del")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${t("none")}</div>`;if(dep===-2)$("ls").innerHTML=`<div class="emp">${t("pick")}</div>`;
 }
-function cs(i,v){db.doc("findings/"+i).update({s:+v}).then(()=>{if(v==="0")fce(i)}).catch(()=>{})}
+function cs(i,v){db.doc("findings/"+i).update({s:+v,cd:v==="0"?Date.now():0}).then(()=>{if(v==="0")fce(i)}).catch(()=>{})}
 function fce(i){const x=F.find(y=>y.i===i);ask(t("ca"),(x&&x.ca)||"",v=>db.doc("findings/"+i).update({ca:v}))}
 function rm(i){cf(t("cf"),()=>db.doc("findings/"+i).delete().catch(()=>{}))}
 
@@ -330,11 +337,11 @@ async function add(){
  if(!c||!l){$("msg").textContent=t("need");return}
  if(!dsi.length){$("msg").textContent=t("needd");return}
  if(!db||role()==="n")return;
- try{await db.doc("findings/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,c,l,d:dsi[0],ds:dsi,s:+document.querySelector("input[name=s]:checked").value,ca:(document.querySelector("input[name=s]:checked").value==="0"?$("ica").value.trim():""),ps:await fit(imgs),t:Date.now(),b:me})}catch(e){$("msg").textContent=t("ns");return}
-$("cm").value="";$("lo").value="";$("ph").value="";$("ica").value="";document.querySelectorAll("input[name=dc]").forEach(i=>i.checked=false);imgs=[];pvr("pvs",imgs);$("msg").textContent=t(local?"okl":"ok");render();
+ try{await db.doc("findings/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,c,l,d:dsi[0],ds:dsi,s:+document.querySelector("input[name=s]:checked").value,ca:(document.querySelector("input[name=s]:checked").value==="0"?$("ica").value.trim():""),ps:await fit(imgs),src:$("isrc").value.trim(),t:$("idt").value?new Date($("idt").value+"T12:00:00").getTime():Date.now(),b:me})}catch(e){$("msg").textContent=t("ns");return}
+$("cm").value="";$("lo").value="";$("isrc").value="";$("idt").value="";$("ph").value="";$("ica").value="";document.querySelectorAll("input[name=dc]").forEach(i=>i.checked=false);imgs=[];pvr("pvs",imgs);$("msg").textContent=t(local?"okl":"ok");render();
 }
 const dk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const fl=()=>F.filter(x=>x.h===hot&&(dep<0||dsOf(x).includes(dep))&&mq(x,$("q").value.trim())&&($("fst").value===""||x.s===+$("fst").value));
+const fl=()=>F.filter(x=>x.h===hot&&(dep<0||dsOf(x).includes(dep))&&mq(x,$("q").value.trim())&&($("fst").value===""||x.s===+$("fst").value)&&dk(x.t)===dk(Date.now()));
 function cdr(){$("df").value="";$("dtt").value="";render()}
 function tdy(){$("df").value=$("dtt").value=dk(Date.now());render()}
 async function pdf(){const l=fl().sort((x,y)=>x.t-y.t);return mkpdf(l,`${dep<0?t("all"):t("d")[dep]} · ${t("cnt")}: ${l.length}`,"",null)}
@@ -357,11 +364,11 @@ async function saveBlob(blob,name,m){
  $("fsh").onclick=async()=>{try{if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return}}catch(e){if(e&&e.name==="AbortError")return}I(`<span class="meta">${t("fns")}</span>`)};
  $("fop").onclick=()=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove()}}
 const sigBlock=()=>`<div style="margin-top:40px;display:flex;justify-content:flex-end"><div style="text-align:center;min-width:270px"><div style="font-size:12px;color:#555;height:46px">التوقيع / Signature</div><div style="border-top:1px solid #111;padding-top:6px;font-weight:700">Dr. Ahmed Samir</div><div style="font-size:13px">Quality &amp; Food Safety Manager</div><div style="font-size:13px">مدير الجودة وسلامة الغذاء</div></div></div>`;
-async function mkpdf(a,sub,tag,bf){
+async function mkpdf(a,sub,tag,bf,hdr){
  const m={set textContent(v){$("msg").textContent=v;$("mmsg").textContent=v;$("rmsg").textContent=v}};m.textContent=t("pe");
  const dir=L==="ar"?"rtl":"ltr",now=new Date();
  $("rep").dir=dir;
- $("rep").innerHTML=`<div style="border-bottom:3px solid #0a7d8c;padding-bottom:8px;margin-bottom:12px"><div style="font-size:22px;font-weight:700">${H[hot]} — ${t("ab")}</div><div style="font-size:13px;color:#555">${esc(fmt(now,{weekday:"long",year:"numeric",month:"long",day:"numeric"}))} · ${esc(sub)}</div></div>`+(bf?bf(a):(a.map(item).join("")||`<div>${t("none")}</div>`))+sigBlock();
+ $("rep").innerHTML=`<div style="border-bottom:3px solid #0a7d8c;padding-bottom:8px;margin-bottom:12px"><div style="font-size:22px;font-weight:700">${H[hot]} — ${hdr||t("ab")}</div><div style="font-size:13px;color:#555">${esc(fmt(now,{weekday:"long",year:"numeric",month:"long",day:"numeric"}))} · ${esc(sub)}</div></div>`+(bf?bf(a):(a.map(item).join("")||`<div>${t("none")}</div>`))+sigBlock();
  try{
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   await Promise.all([...$("rep").querySelectorAll("img")].map(i=>i.complete?1:new Promise(r=>{i.onload=r;i.onerror=r})));
@@ -380,12 +387,13 @@ async function mkpdf(a,sub,tag,bf){
   
  }catch(e){m.textContent=t("er")+" — "+(e&&e.message?e.message:e)}
 }
-Object.assign(T.ar,{tD:"الرئيسية",dov:"نظرة عامة",dprA:"كل الفترات",dprM:"هذا الشهر",dpr3:"آخر 3 شهور",rate:"نسبة الإغلاق",dtot:"الإجمالي",att:"ملاحظات مفتوحة تحتاج متابعة",days:"يوم",dd:"الملاحظات حسب القسم",tr:"آخر 6 شهور",dnone:"لا توجد ملاحظات بعد. ابدأ بإضافة أول ملاحظة.",dgo:"إضافة ملاحظة",sch:"بحث في الملاحظات",fall:"كل الحالات",xl:"تصدير Excel",nodl:"الحفظ غير متاح هنا",locn:"بياناتك محفوظة على هذا الجهاز فقط",ns:"تعذر الحفظ. قد تكون مساحة الجهاز ممتلئة.",xh:["التاريخ","المكان","القسم","الملاحظة","الحالة","الإجراء التصحيحي","مكررة","المصدر"],xrh:["التاريخ","الشركة","المنتج","أسباب الرفض","التوقيع"],trk:"مغلق",trn:"غير مغلق"});
-Object.assign(T.en,{tD:"Home",dov:"Overview",dprA:"All time",dprM:"This month",dpr3:"Last 3 months",rate:"Closure rate",dtot:"Total",att:"Open findings to follow up",days:"d",dd:"Findings by department",tr:"Last 6 months",dnone:"No findings yet. Add your first one.",dgo:"Add finding",sch:"Search findings",fall:"All statuses",xl:"Export Excel",nodl:"Saving is not available here",locn:"Your data is stored on this device only",ns:"Could not save. Device storage may be full.",xh:["Date","Location","Department","Finding","Status","Corrective action","Repeated","Source"],xrh:["Date","Company","Product","Rejection reasons","Signature"],trk:"Closed",trn:"Not closed"});
+Object.assign(T.ar,{tD:"الرئيسية",dov:"نظرة عامة",dprA:"كل الفترات",dprM:"هذا الشهر",dpr3:"آخر 3 شهور",rate:"نسبة الإغلاق",dtot:"الإجمالي",att:"ملاحظات مفتوحة تحتاج متابعة",days:"يوم",dd:"الملاحظات حسب القسم",tr:"آخر 6 شهور",dnone:"لا توجد ملاحظات بعد. ابدأ بإضافة أول ملاحظة.",dgo:"إضافة ملاحظة",sch:"بحث في الملاحظات",fall:"كل الحالات",xl:"تصدير Excel",nodl:"الحفظ غير متاح هنا",locn:"بياناتك محفوظة على هذا الجهاز فقط",ns:"تعذر الحفظ. قد تكون مساحة الجهاز ممتلئة.",xh:["التاريخ","المكان","القسم","الملاحظة","الحالة","الإجراء التصحيحي","مكررة","المصدر","الجهة المفتشة"],xrh:["التاريخ","الشركة","المنتج","أسباب الرفض","التوقيع"],trk:"مغلق",trn:"غير مغلق"});
+Object.assign(T.en,{tD:"Home",dov:"Overview",dprA:"All time",dprM:"This month",dpr3:"Last 3 months",rate:"Closure rate",dtot:"Total",att:"Open findings to follow up",days:"d",dd:"Findings by department",tr:"Last 6 months",dnone:"No findings yet. Add your first one.",dgo:"Add finding",sch:"Search findings",fall:"All statuses",xl:"Export Excel",nodl:"Saving is not available here",locn:"Your data is stored on this device only",ns:"Could not save. Device storage may be full.",xh:["Date","Location","Department","Finding","Status","Corrective action","Repeated","Source","Inspecting body"],xrh:["Date","Company","Product","Rejection reasons","Signature"],trk:"Closed",trn:"Not closed"});
 const nz=s=>String(s||"").toLowerCase();
-const mq=(x,q)=>!q||nz([x.c,x.l,x.ca,dsOf(x).map(i=>t("d")[i]).join(" ")].join(" ")).includes(nz(q));
+const mq=(x,q)=>!q||nz([x.c,x.l,x.ca,dsOf(x).map(i=>t("d")[i]).join(" "),x.src].join(" ")).includes(nz(q));
 function toast(s){const e=$("toast");e.textContent=s;e.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove("show"),2600)}
 function ui2(){
+ [["gmT","gmT"],["gmB","gmB"],["gmH","gmH"],["lSrc","lsrc"],["lDt","ldt"],["bIm","impb"],["bTp","tpl"]].forEach(([i,k])=>{const e=$(i);if(e)e.textContent=t(k)});{const g=$("gmm");if(g&&!g.value){const n=new Date();g.value=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")}}
  const opts=()=>`<option value="">${t("fall")}</option>`+t("s").map((n,i)=>`<option value="${i}">${n}</option>`).join("");
  for(const id of["fst","mfst"]){const v=$(id).value;$(id).innerHTML=opts();$(id).value=v}
  $("q").placeholder=t("sch");$("mq").placeholder=t("sch");
@@ -416,7 +424,7 @@ async function dl(blob,name){
  try{const d=window.claude&&await window.claude.use("downloads");if(d){await d.save({filename:name,data:blob});toast(t("fok"));return}if(window.claude){toast(t("nodl"));return}}catch(e){if(window.claude){toast(t("nodl"));return}}
  const u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(t("fok"))}
 const stamp=()=>new Date().toISOString().slice(0,10),hn=()=>H[hot].replace(" ","-");
-const xrow=x=>[dk(x.t),x.l,dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(" / "),x.c,t("s")[x.s],x.ca||"",x.rp===undefined?"":(x.rp?t("yes"):t("no")),x._k==="m"?t("srcM"):t("srcF")];
+const xrow=x=>[dk(x.t),x.l,dsOf(x).map(i=>t("d")[i]).filter(Boolean).join(" / "),x.c,t("s")[x.s],x.ca||"",x.rp===undefined?"":(x.rp?t("yes"):t("no")),x._k==="m"?t("srcM"):t("srcF"),x.src||""];
 const dtag=d=>d<0?(L==="ar"?"كل_الأقسام":"All-Departments"):String(t("d")[d]).replace(/[^\p{L}\p{N}]+/gu,"_");
 const SEC="font-size:26px;font-weight:700;background:#e6f2f4;color:#075a66;padding:10px 14px;border-radius:8px;margin:14px 0 10px";
 async function pdf(){const l=fl().sort((x,y)=>x.t-y.t);
@@ -433,12 +441,95 @@ Object.assign(T.ar,{edb:"تعديل",edT:"تعديل الملاحظة"});Object.
 function edf(i,k){const x=(k==="f"?F:MR).find(y=>y.i===i);if(!x)return;let b=$("cfb");if(b)b.remove();b=document.createElement("div");b.id="cfb";
  b.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px;overflow:auto";
  const cur=dsOf(x);
- b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto"><div style="font-weight:700;margin-bottom:10px">${t("edT")}</div><label>${t("cm")}</label><textarea id="edc1" rows="4" style="width:100%"></textarea><label>${t("lo")}</label><input type="text" id="edl1" style="width:100%"><label>${t("de")}</label><div id="edd1" style="display:grid;gap:6px;margin-top:4px">${t("d").map((n,q)=>`<label><input type="checkbox" value="${q}" ${cur.includes(q)?"checked":""}> ${n}</label>`).join("")}</div><div id="edm1" class="meta" style="color:var(--bad,#c93a3a)"></div><div class="row" style="margin-top:12px"><button class="btn p" id="edy">${t("sv")}</button><button class="btn" id="edn">${t("cancel")}</button></div></div>`;
- document.body.appendChild(b);$("edc1").value=x.c||"";$("edl1").value=x.l||"";
+ b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto"><div style="font-weight:700;margin-bottom:10px">${t("edT")}</div><label>${t("cm")}</label><textarea id="edc1" rows="4" style="width:100%"></textarea><label>${t("lo")}</label><input type="text" id="edl1" style="width:100%"><label>${t("lsrc")}</label><input type="text" id="edsr" style="width:100%"><label>${t("de")}</label><div id="edd1" style="display:grid;gap:6px;margin-top:4px">${t("d").map((n,q)=>`<label><input type="checkbox" value="${q}" ${cur.includes(q)?"checked":""}> ${n}</label>`).join("")}</div><div id="edm1" class="meta" style="color:var(--bad,#c93a3a)"></div><div class="row" style="margin-top:12px"><button class="btn p" id="edy">${t("sv")}</button><button class="btn" id="edn">${t("cancel")}</button></div></div>`;
+ document.body.appendChild(b);$("edc1").value=x.c||"";$("edl1").value=x.l||"";$("edsr").value=x.src||"";
  $("edn").onclick=()=>b.remove();
  $("edy").onclick=()=>{const c=$("edc1").value.trim(),l=$("edl1").value.trim(),ds=[...b.querySelectorAll("#edd1 input:checked")].map(e=>+e.value);
   if(!c||!l){$("edm1").textContent=t("need");return}if(!ds.length){$("edm1").textContent=t("needd");return}
-  db.doc(cl(k)+"/"+i).update({c,l,d:ds[0],ds,eb:me,et:Date.now()}).then(()=>b.remove()).catch(()=>{$("edm1").textContent=t("ns")})}}
+  db.doc(cl(k)+"/"+i).update({c,l,d:ds[0],ds,src:$("edsr").value.trim(),eb:me,et:Date.now()}).then(()=>b.remove()).catch(()=>{$("edm1").textContent=t("ns")})}}
+
+Object.assign(T.ar,{lsrc:"الجهة المفتشة (اتركه فارغاً للتفتيش الداخلي)",ldt:"تاريخ الملاحظة (اختياري، الافتراضي اليوم)",impb:"استيراد من Excel",tpl:"تحميل نموذج",srcx:"الجهة",imq:"سيتم استيراد",imn:"ملاحظة",imd:"مكررة سيتم تجاهلها",imx:"بدون قسم معروف سيتم تجاهلها",imok:"تم الاستيراد",imz:"لم أجد ملاحظات صالحة في الملف",imgo:"استيراد"});
+Object.assign(T.en,{lsrc:"Inspecting body (leave empty for internal)",ldt:"Finding date (optional, default today)",impb:"Import from Excel",tpl:"Download template",srcx:"Body",imq:"About to import",imn:"findings",imd:"duplicates will be skipped",imx:"without a known department will be skipped",imok:"Imported",imz:"No valid findings found in the file",imgo:"Import"});
+function xtpl(){csv([["التاريخ","المكان","القسم","الملاحظة","الحالة","الإجراء التصحيحي","الجهة المفتشة"],["2026-12-10","المطبخ المتخصص","المطبخ / الصيانة","مثال: غطاء المروحة غير نظيف","غير مغلق","","Intertek"]],"Import-Template.csv")}
+function pcsv(txt){txt=txt.replace(/^\ufeff/,"");const f=txt.split(/\r?\n/)[0],cnt=c=>f.split(c).length;const dl=cnt(";")>cnt(",")?";":cnt("\t")>cnt(",")?"\t":",";
+ const rows=[];let r=[],c="",q=false;for(let i=0;i<txt.length;i++){const ch=txt[i];
+  if(q){if(ch==='"'){if(txt[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
+  else if(ch==='"')q=true;else if(ch===dl){r.push(c);c=""}else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&txt[i+1]==="\n")i++;r.push(c);c="";if(r.some(v=>v.trim()))rows.push(r);r=[]}else c+=ch}
+ r.push(c);if(r.some(v=>v.trim()))rows.push(r);return rows}
+function pdt(v){v=String(v||"").trim();let m=v.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return new Date(+m[1],m[2]-1,+m[3],12).getTime();m=v.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1],12).getTime();return Date.now()}
+function impcsv(inp){const fl0=inp.files&&inp.files[0];inp.value="";if(!fl0)return;const rd=new FileReader();rd.onload=()=>{
+ const rows=pcsv(String(rd.result||""));if(!rows.length){toast(t("imz"));return}
+ const H=rows[0].map(nz),fx=re=>H.findIndex(h=>re.test(h)),hdr=fx(/ملاحظ|finding|comment|observ/)>=0;
+ const ix=hdr?{d:fx(/تاريخ|date/),l:fx(/مكان|location|place/),p:fx(/قسم|department/),c:fx(/ملاحظ|finding|comment|observ/),s:fx(/حالة|status/),a:fx(/إجراء|corrective/),g:fx(/جهة|inspecting|body|agency/)}:{d:0,l:1,p:2,c:3,s:4,a:5,g:8};
+ const body=hdr?rows.slice(1):rows,g=(r,k)=>ix[k]>=0&&r[ix[k]]!==undefined?String(r[ix[k]]).trim():"";
+ const names=[0,1,2,3,4,5,6,7].map(k=>[nz(T.ar.d[k]),nz(T.en.d[k])]);
+ const old=new Set(F.filter(x=>x.h===hot).map(x=>nz(x.c).trim()+"|"+dk(x.t)));
+ let dup=0,nod=0;const out=[];
+ body.forEach(r=>{const c=g(r,"c");if(!c)return;const ds=[];const pc=nz(g(r,"p"));names.forEach((n,k)=>{if(n.some(v=>v&&pc.includes(v)))ds.push(k)});
+  if(!ds.length){nod++;return}
+  const tm=pdt(g(r,"d")),key=nz(c).trim()+"|"+dk(tm);if(old.has(key)){dup++;return}old.add(key);
+  const st=nz(g(r,"s")),s=/^(مغلق|closed|تم|done)/.test(st)?0:/مشتريات|purchas/.test(st)?2:1;
+  out.push({c,l:g(r,"l")||"—",d:ds[0],ds,s,ca:s===0?g(r,"a"):"",ps:[],src:g(r,"g"),t:tm,h:hot,b:me})});
+ if(!out.length){toast(t("imz")+(dup?` (${dup} ${t("imd")})`:"")+(nod?` (${nod} ${t("imx")})`:""));return}
+ let b=$("cfb");if(b)b.remove();b=document.createElement("div");b.id="cfb";b.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px";
+ b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:18px;max-width:340px;text-align:center"><div style="font-weight:700;margin-bottom:8px">${t("imq")} ${out.length} ${t("imn")} — ${H_(hot)}</div>${dup?`<div class="meta">${dup} ${t("imd")}</div>`:""}${nod?`<div class="meta">${nod} ${t("imx")}</div>`:""}<div class="row" style="justify-content:center;margin-top:12px"><button class="btn p" id="imy">${t("imgo")}</button><button class="btn" id="imn">${t("cancel")}</button></div></div>`;
+ document.body.appendChild(b);$("imn").onclick=()=>b.remove();
+ $("imy").onclick=async()=>{b.remove();let n=0;for(const x of out){try{await db.doc("findings/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set(x);n++}catch(e){}}toast(t("imok")+": "+n)}};
+ rd.readAsText(fl0,"utf-8")}
+const H_=h=>H[h];
+
+let _day=dk(Date.now());setInterval(()=>{const d=dk(Date.now());if(d!==_day){_day=d;render()}},20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden){const d=dk(Date.now());if(d!==_day){_day=d;render()}}});
+
+/* ---- GM monthly report ---- */
+const MAR=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"],MEN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const TH={pest:{a:"مكافحة الحشرات",e:"Pest control",r:/ذباب|حشر|صراصير|صرصار|فئران|فار|نمل|\bfly\b|flies|pest|cockroach|rodent|\brat\b|mice|\bant/i,ra:"تكثيف زيارات المكافحة وفحص منافذ الدخول ومصادر الجذب.",re:"Intensify pest-control visits and inspect entry points and attractants."},
+temp:{a:"درجات الحرارة والتبريد",e:"Temperature & cooling",r:/حرار|تبريد|تجميد|ثلاج|فريزر|بارد|سخون|temperature|cool|chill|freez|fridge|refriger|thaw|hot.?hold/i,ra:"مراجعة إجراءات التبريد والحفظ وتسجيل درجات الحرارة، وتدريب الفريق عليها.",re:"Review cooling/holding procedures, log temperatures, and retrain staff."},
+clean:{a:"النظافة والتعقيم",e:"Cleanliness & sanitation",r:/نظيف|نظاف|اتساخ|متسخ|وسخ|دهون|تراكم|clean|dirty|grease|dust|stain|sanit/i,ra:"تحديث جداول التنظيف الدوري ومتابعتها ميدانياً.",re:"Update cleaning schedules and verify them on the floor."},
+struct:{a:"الصيانة والعيوب الإنشائية",e:"Maintenance & structural",r:/صدأ|صدئ|تسريب|كسر|مكسور|شرخ|أرضي|ارضي|سقف|حائط|صيانة|إصلاح|rust|leak|crack|broken|floor|ceiling|wall|damage|repair|structural/i,ra:"وضع خطة صيانة وقائية وإصلاح العيوب الإنشائية بمواد معتمدة للأغذية.",re:"Set a preventive-maintenance plan and repair defects with food-grade materials."},
+hyg:{a:"النظافة الشخصية",e:"Personal hygiene",r:/قفاز|زي موحد|غسل|شعر|تدخين|gloves|uniform|hand wash|hair|apron|hygiene|smok/i,ra:"جلسات تدريب على النظافة الشخصية ومراقبة الالتزام اليومي.",re:"Run personal-hygiene training and monitor daily compliance."},
+stor:{a:"التخزين والتوسيم",e:"Storage & labelling",r:/تخزين|رف|ملصق|توسيم|انتهاء|تغطية|storage|label|expir|cover|shelf|pallet/i,ra:"تطبيق نظام FIFO والتوسيم والتغطية في كل مناطق التخزين.",re:"Enforce FIFO, labelling and covering in all storage areas."},
+fb:{a:"أجسام غريبة",e:"Foreign bodies",r:/جسم غريب|مسمار|زجاج|بلاستيك|foreign|nail|glass|plastic|metal/i,ra:"فحص مصدر الأجسام الغريبة فوراً وعزل المنتجات المتأثرة.",re:"Trace the source of foreign bodies immediately and isolate affected products."},
+cc:{a:"تلوث متبادل",e:"Cross-contamination",r:/تلوث|تقاطع|خام|مطبوخ|cross|raw|contaminat/i,ra:"فصل الخام عن المطبوخ وتخصيص الأدوات والألواح بالألوان.",re:"Separate raw from cooked and use colour-coded tools and boards."}};
+const cdt=x=>x.s===0?(x.cd||x.t):null,pad2=n=>String(n).padStart(2,"0"),dm=ts=>{const d=new Date(ts);return pad2(d.getDate())+"/"+pad2(d.getMonth()+1)};
+function gmStat(all,s,e){const nw=all.filter(x=>x.t>=s&&x.t<e),cl=all.filter(x=>{const c=cdt(x);return c!=null&&c>=s&&c<e&&x.t<e}),ost=all.filter(x=>x.t<s&&(cdt(x)==null||cdt(x)>=s)),oen=all.filter(x=>x.t<e&&(cdt(x)==null||cdt(x)>=e)),base=ost.length+nw.length;return{nw,cl,ost,oen,rate:base?Math.round(cl.length/base*100):0}}
+const thOf=x=>{const tx=((x.c||"")+" "+(x.ca||"")).toLowerCase()+" "+nz((x.c||"")+" "+(x.ca||""));return Object.keys(TH).filter(k=>TH[k].r.test(tx))};
+function gmChart(all,y,m){const days=new Date(y,m+1,0).getDate(),W=640,H2=170,Lp=26,B=22,rows=[];
+ for(let d=1;d<=days;d++){const s=new Date(y,m,d).getTime(),e=s+864e5;rows.push({n:all.filter(x=>x.t>=s&&x.t<e).length,c:all.filter(x=>{const c=cdt(x);return c!=null&&c>=s&&c<e&&x.t<e}).length,o:all.filter(x=>x.t<e&&(cdt(x)==null||cdt(x)>=e)).length})}
+ const mx=Math.max(4,...rows.map(r=>Math.max(r.n,r.c,r.o))),bw=(W-2*Lp)/days,Y=v=>H2-B-v/mx*(H2-B-12);let s=`<svg viewBox="0 0 ${W} ${H2}" width="100%" style="display:block">`;
+ for(const g of [0,Math.round(mx/2),mx])s+=`<line x1="${Lp}" x2="${W-Lp}" y1="${Y(g)}" y2="${Y(g)}" stroke="#e1e6e8"/><text x="${Lp-4}" y="${Y(g)+3}" text-anchor="end" font-size="8" fill="#889">${g}</text>`;
+ rows.forEach((r,i)=>{const x=Lp+i*bw;s+=`<rect x="${x+bw*.12}" y="${Y(r.n)}" width="${bw*.36}" height="${H2-B-Y(r.n)}" fill="#c8503c"/><rect x="${x+bw*.5}" y="${Y(r.c)}" width="${bw*.36}" height="${H2-B-Y(r.c)}" fill="#2f8f6b"/>`;if((i+1)%5===0||i===0)s+=`<text x="${x+bw/2}" y="${H2-8}" text-anchor="middle" font-size="8" fill="#778">${i+1}</text>`});
+ s+=`<path d="${rows.map((r,i)=>(i?"L":"M")+(Lp+i*bw+bw/2).toFixed(1)+","+Y(r.o).toFixed(1)).join(" ")}" fill="none" stroke="#064b57" stroke-width="2"/></svg>`;return s}
+function gmHTML(y,m){
+ const all=F.concat(MR).filter(x=>x.h===hot),s=new Date(y,m,1).getTime(),e=new Date(y,m+1,1).getTime(),cur=gmStat(all,s,e),prv=gmStat(all,new Date(y,m-1,1).getTime(),s);
+ const ref=Math.min(e,Date.now()),da=T.ar.d,de=T.en.d,rate=cur.rate,dr=rate-prv.rate;
+ const dep=[...Array(8).keys()].map(k=>{const f=a=>a.filter(x=>dsOf(x).includes(k));return{k,n:f(cur.nw).length,c:f(cur.cl).length,o:f(cur.oen).length}}).filter(r=>r.n||r.o).sort((a,b)=>b.o-a.o||b.n-a.n);
+ const tc={};cur.nw.forEach(x=>thOf(x).forEach(k=>{tc[k]=tc[k]||{n:0,d:{}};tc[k].n++;dsOf(x).forEach(q=>tc[k].d[q]=(tc[k].d[q]||0)+1)}));
+ const top=Object.keys(tc).sort((a,b)=>tc[b].n-tc[a].n).slice(0,5),tdep=k=>{const o=tc[k].d,q=Object.keys(o).sort((a,b)=>o[b]-o[a])[0];return q===undefined?["",""]:[da[q],de[q]]};
+ const grp={};all.filter(x=>x.t>=new Date(y,m-1,1).getTime()&&x.t<e).forEach(x=>{const k=nz(x.l||"").trim();if(k.length>1)(grp[k]=grp[k]||[]).push(x)});
+ const rep=Object.values(grp).filter(g=>g.length>=2).sort((a,b)=>b.length-a.length).slice(0,5);
+ const old=cur.oen.slice().sort((a,b)=>a.t-b.t).slice(0,5),ext=cur.nw.filter(x=>x.src).length,lab=`${MAR[m]} ${y}`,labe=`${MEN[m]} ${y}`;
+ const bd=(a,b)=>`<span dir="rtl">${a}</span> · <span dir="ltr">${b}</span>`;
+ const kpi=(n,a,b,c)=>`<div style="flex:1;border:1px solid #cfdde0;border-radius:10px;padding:10px 6px;text-align:center"><div style="font-size:30px;font-weight:700;color:${c}">${n}</div><div style="font-size:11px;color:#556">${a}<br>${b}</div></div>`;
+ const d1=cur.oen.length-cur.ost.length;
+ const nAr=`خلال ${lab} سُجّلت ${cur.nw.length} ملاحظة جديدة${ext?` (منها ${ext} من جهات خارجية)`:""} وأُغلقت ${cur.cl.length}، فأصبح عدد الملاحظات المفتوحة ${cur.oen.length} نهاية الشهر (${d1>0?"بزيادة":d1<0?"بانخفاض":"دون تغيير"}${d1?" "+Math.abs(d1):""} عن بداية الشهر). نسبة الإغلاق ${rate}%${prv.nw.length+prv.ost.length?` ${dr>0?"بتحسن":dr<0?"بتراجع":"دون تغيير"} ${dr?Math.abs(dr)+" نقطة ":""}عن الشهر السابق`:""}.`+(top.length?` أكثر المحاور تكراراً: ${top.slice(0,3).map(k=>TH[k].a+" ("+tc[k].n+")").join("، ")}.`:"")+(dep[0]?` القسم الأكثر ملاحظات مفتوحة: ${da[dep[0].k]} (${dep[0].o}).`:"")+(rep.length?` رُصدت ${rep.length} مواضع تكررت فيها الملاحظات، وتحتاج إجراءً جذرياً.`:"");
+ const nEn=`In ${labe}, ${cur.nw.length} new findings were logged${ext?` (${ext} from external bodies)`:""} and ${cur.cl.length} were closed, leaving ${cur.oen.length} open at month end (${d1>0?"up":d1<0?"down":"unchanged"}${d1?" "+Math.abs(d1):""} vs. month start). Closure rate was ${rate}%${prv.nw.length+prv.ost.length?`, ${dr>0?"improving":dr<0?"declining":"unchanged"}${dr?" by "+Math.abs(dr)+" pts":""} vs. last month`:""}.`+(top.length?` Most frequent themes: ${top.slice(0,3).map(k=>TH[k].e+" ("+tc[k].n+")").join(", ")}.`:"")+(dep[0]?` Department with most open findings: ${de[dep[0].k]} (${dep[0].o}).`:"")+(rep.length?` ${rep.length} recurring spots were identified that need root-cause action.`:"");
+ const sec=(a,b)=>`<div style="display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #0a7d8c;margin:6px 0 10px;padding-bottom:4px"><b style="font-size:18px">${a}</b><b style="font-size:14px;color:#0a7d8c" dir="ltr">${b}</b></div>`;
+ const th=(a)=>`<th style="background:#075a66;color:#fff;padding:6px;font-size:11px;text-align:center">${a}</th>`,td=(a,al)=>`<td style="padding:6px;border-bottom:1px solid #dde6e8;font-size:12px;text-align:${al||"center"}">${a}</td>`;
+ const out=[];
+ out.push(`<div>${sec("الملخص التنفيذي","Executive Summary")}<div style="display:flex;gap:8px">${kpi(cur.nw.length,"جديدة","New","#c8503c")}${kpi(cur.cl.length,"مغلقة","Closed","#2f8f6b")}${kpi(cur.oen.length,"مفتوحة نهاية الشهر","Open at month end","#075a66")}${kpi(rate+"%","نسبة الإغلاق","Closure rate","#b8923a")}${kpi(cur.ost.length,"مرحّلة من قبل","Carried over","#667")}</div></div>`);
+ out.push(`<div style="display:flex;gap:16px;margin-top:4px"><div dir="rtl" style="flex:1;font-size:13px;line-height:1.9;text-align:right">${nAr}</div><div style="width:1px;background:#cfdde0"></div><div dir="ltr" style="flex:1;font-size:12.5px;line-height:1.8;text-align:left">${nEn}</div></div>`);
+ if(top.length)out.push(`<div style="margin-top:10px">${sec("أهم المحاور والتوصيات","Key themes & recommendations")}<table style="width:100%;border-collapse:collapse"><tr>${th("المحور / Theme")}${th("العدد")}${th("التوصية / Recommendation")}</tr>${top.map(k=>`<tr>${td(bd(TH[k].a,TH[k].e))}${td(tc[k].n)}${td(`<div dir="rtl" style="text-align:right">${TH[k].ra}</div><div dir="ltr" style="text-align:left;color:#556">${TH[k].re}</div>`,"")}</tr>`).join("")}</table></div>`);
+ out.push(`<div style="margin-top:14px">${sec("التفاصيل","Details")}<div style="font-weight:700;font-size:13px;margin-bottom:4px">${bd("التقدم اليومي خلال الشهر","Daily progress")}</div>${gmChart(all,y,m)}<div style="font-size:11px;color:#556;display:flex;gap:14px;justify-content:center;margin-top:2px"><span style="color:#c8503c">■ ${bd("جديدة","New")}</span><span style="color:#2f8f6b">■ ${bd("مغلقة","Closed")}</span><span style="color:#064b57">— ${bd("المفتوح التراكمي","Open balance")}</span></div></div>`);
+ out.push(`<div>${sec("الأقسام","Departments")}<table style="width:100%;border-collapse:collapse"><tr>${th("القسم / Department")}${th("جديدة<br>New")}${th("مغلقة<br>Closed")}${th("مفتوحة<br>Open")}</tr>${dep.map(r=>`<tr>${td(bd(da[r.k],de[r.k]),"")}${td(r.n)}${td(r.c)}${td(`<b style="color:${r.o?"#c8503c":"#2f8f6b"}">${r.o}</b>`)}</tr>`).join("")||`<tr>${td("—")}</tr>`}</table></div>`);
+ if(rep.length)out.push(`<div>${sec("مواضع متكررة","Recurring spots")}<table style="width:100%;border-collapse:collapse"><tr>${th("المكان / Place")}${th("مرات التكرار<br>Times")}</tr>${rep.map(g=>`<tr>${td(esc(g[0].l),"")}${td(g.length)}</tr>`).join("")}</table></div>`);
+ if(old.length)out.push(`<div>${sec("أقدم الملاحظات المفتوحة","Oldest open findings")}<table style="width:100%;border-collapse:collapse"><tr>${th("التاريخ<br>Date")}${th("المكان<br>Place")}${th("الملاحظة<br>Finding")}${th("العمر (يوم)<br>Age (days)")}</tr>${old.map(x=>`<tr>${td(dm(x.t))}${td(esc(x.l),"")}${td(esc(x.c),"")}${td(Math.floor((ref-x.t)/864e5))}</tr>`).join("")}</table></div>`);
+ const rows=cur.nw.slice().sort((a,b)=>a.t-b.t);
+ for(let i=0;i<rows.length;i+=10)out.push(`<div>${i===0?sec("ملاحظات الشهر","Findings of the month"):""}<table style="width:100%;border-collapse:collapse"><tr>${th("التاريخ<br>Date")}${th("القسم<br>Dept")}${th("المكان<br>Place")}${th("الملاحظة<br>Finding")}${th("الحالة<br>Status")}</tr>${rows.slice(i,i+10).map(x=>`<tr>${td(dm(x.t))}${td(dsOf(x).map(q=>da[q]).join("، "))}${td(esc(x.l),"")}${td(esc(x.c),"")}${td(x.s===0?`<b style="color:#2f8f6b">${bd("مغلق","Closed")}</b>`:`<b style="color:#c8503c">${bd("مفتوح","Open")}</b>`)}</tr>`).join("")}</table></div>`);
+ out.push(`<div style="font-size:10px;color:#889;margin-top:6px">${bd("تواريخ الإغلاق قبل تفعيل التتبع تقديرية","Closure dates before tracking was enabled are estimated")}</div>`);
+ return {html:out.join(""),lab,labe}}
+async function gmpdf(){const v=($("gmm").value||"").split("-");if(v.length<2){toast("—");return}const y=+v[0],m=+v[1]-1,g=gmHTML(y,m);
+ await mkpdf([],`${g.lab} · ${g.labe}`,`GM-Report-${y}-${pad2(m+1)}`,()=>g.html,"تقرير المدير العام · GM Report")}
+Object.assign(T.ar,{gmT:"تقرير المدير العام الشهري",gmB:"إصدار التقرير (عربي وإنجليزي)",gmH:"ملخص في البداية ثم التفاصيل، يُبنى من ملاحظات الشهر المختار."});Object.assign(T.en,{gmT:"Monthly GM report",gmB:"Generate report (Arabic & English)",gmH:"Summary first, then details, built from the selected month's findings."});
 
 const SB_URL="https://jledpcjcvuurfdnqkiqd.supabase.co",SB_KEY="sb_publishable_LXeG-ob6uNPAObQe7BZ7vA__I1n7jF7";
 const CO=["findings","monthly","receipts"],S={findings:{},monthly:{},receipts:{}},LS={};
