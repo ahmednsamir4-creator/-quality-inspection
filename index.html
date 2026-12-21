@@ -326,7 +326,7 @@ async function imp(){await impL();for(const h of["park","blu"])for(const x of D[
 function sh(k){hot=k;dep=-1;save();ui()}
 function sf(i){dep=dep===i?-2:i;render()}
 function render(){
-tabs();rr();mprev();mr2();gate();dash();const a=F.filter(x=>x.h===hot).sort((x,y)=>x.t-y.t),c=i=>a.filter(x=>dsOf(x).includes(i)).length;
+tabs();rr();mprev();mr2();gate();dash();const td=dk(Date.now()),a=F.filter(x=>x.h===hot&&dk(x.t)===td).sort((x,y)=>x.t-y.t),c=i=>a.filter(x=>dsOf(x).includes(i)).length;
  $("stat").innerHTML=t("d").map((n,i)=>`<div>${n}<b>${c(i)}</b></div>`).join("");
  $("fs").innerHTML=`<button class="${dep===-1?"on":""}" onclick="sf(-1)">${t("all")} (${a.length})</button>`+t("d").map((n,i)=>`<button class="${dep===i?"on":""}" onclick="sf(${i})">${n} (${c(i)})</button>`).join("");
  const f=fl().sort((x,y)=>y.t-x.t);$("tLs").textContent=t("ls")+" ("+f.length+")";
