@@ -110,6 +110,22 @@ details.card>summary::-webkit-details-marker{display:none}
 #edd1 label,#icsv label{font-weight:400}
 
 .lgp{background:#fff;border-radius:12px;padding:6px 16px;display:flex;justify-content:center;align-self:center;border-bottom:3px solid #8b734b}.lgp img{height:46px;display:block}.hero .sub{color:#c9ad7a;font-size:11px;letter-spacing:1.2px;text-align:center;font-weight:600;direction:ltr;margin-top:-4px}
+/* v16 */
+.mlb{font-size:12.5px;color:var(--mu);margin:10px 0 2px}
+.mch{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.mch::-webkit-scrollbar{display:none}
+.mch button{font:inherit;font-size:14px;white-space:nowrap;flex:none;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:999px;padding:7px 14px;cursor:pointer;min-height:36px}
+.mch button.on{background:var(--pr);color:var(--prt);border-color:var(--pr);font-weight:600}
+.msum{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;font-size:12px;color:var(--mu);margin:12px 0 4px}
+.msum b{display:block;font-size:24px;color:var(--tx);font-variant-numeric:tabular-nums}
+.msum span+span{border-inline-start:1px solid var(--bd)}
+#mmore{margin-top:8px;border-top:1px solid var(--bd);padding-top:8px}
+#mmore summary{cursor:pointer;color:var(--pr);font-weight:600;font-size:14px}
+.fab{position:fixed;inset-inline-start:max(16px,env(safe-area-inset-left,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--pr);color:var(--prt);font-size:30px;line-height:1;cursor:pointer;box-shadow:0 6px 18px rgba(9,30,87,.35);z-index:25}
+#mbd{display:none;position:fixed;inset:0;background:rgba(5,15,46,.55);z-index:38}
+#mbd.open{display:block}
+#mfc{display:none}
+#mfc.open{display:block;position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;z-index:39;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 
 </style>
 </head>
@@ -129,7 +145,8 @@ details.card>summary::-webkit-details-marker{display:none}
   <div class="card" id="imp" hidden></div>
   <div class="dbar"><b id="tDv"></b><select id="dpr" onchange="render()"></select></div>
   <div class="card" id="gmc" hidden><b id="gmT"></b><div class="row" style="margin-top:8px"><input type="month" id="gmm" style="flex:1"><button class="btn p" id="gmB" onclick="gmpdf()"></button></div><div class="meta" id="gmH" style="margin-top:6px"></div></div>
-  <div class="card" id="dov"></div>
+  <div id="hd" style="display:flex;flex-direction:column;gap:12px"></div>
+  <div class="card" id="dov" hidden></div>
   <div class="card" id="dat" hidden></div>
   <div class="card" id="ddp"></div>
   <div class="card" id="dtr"></div>
@@ -141,7 +158,6 @@ details.card>summary::-webkit-details-marker{display:none}
    <input type="file" accept="image/*" multiple id="ph"><div class="pvw" id="pvs"></div>
    <label id="lCm"></label><textarea id="cm"></textarea>
    <label id="lLo"></label><input type="text" id="lo">
-   <label id="lSrc"></label><input type="text" id="isrc" list="srcl" autocomplete="off"><datalist id="srcl"><option value="Intertek"></datalist>
    <label id="lDt"></label><input type="date" id="idt">
    <label id="lDe"></label><div class="st" id="de"></div>
    <label id="lSt"></label><div class="st" id="st"></div>
@@ -158,7 +174,7 @@ details.card>summary::-webkit-details-marker{display:none}
   </div>
  </div>
  <div id="mon" style="display:none">
-  <div class="card"><b id="tMf"></b>
+  <div class="card" id="mfc"><div class="top"><b id="tMf"></b><button class="btn s" type="button" id="mfx">✕</button></div>
    <label id="lMph"></label><input type="file" accept="image/*" multiple id="mph"><div class="pvw" id="mpvs"></div>
    <label id="lMc"></label><textarea id="mc"></textarea>
    <label id="lMl"></label><input type="text" id="mloc">
@@ -170,13 +186,20 @@ details.card>summary::-webkit-details-marker{display:none}
    <div class="row" style="margin-top:14px"><button class="btn p" id="bMs" onclick="addM()"></button><span class="meta" id="mfmsg"></span></div>
   </div>
   <div class="card" id="mrc"><b id="tMr"></b>
-   <div class="grid"><div><label id="lMo"></label><select id="mo" onchange="render()"></select></div><div><label id="lMd"></label><select id="md" onchange="render()"></select></div><div style="grid-column:1/-1"><label id="lDy"></label><select id="dy" onchange="render()"></select></div></div>
-   <div class="grid" style="margin-top:6px"><div><label id="lFr"></label><input type="date" id="df" onchange="render()"></div><div><label id="lDt"></label><input type="date" id="dtt" onchange="render()"></div></div>
-   <div class="row"><button class="btn s" id="bTd" onclick="tdy()"></button><button class="btn s" id="bCl" onclick="cdr()"></button></div>
-   <div class="meta" id="mp" style="margin-top:8px"></div>
-   <div class="row" style="margin-top:10px"><button class="btn p" onclick="mrep()" id="bMr"></button><span class="meta" id="mmsg"></span></div></div>
+   <div class="mlb" id="mlm"></div><div class="mch" id="mchm"></div>
+   <div class="mlb" id="mld"></div><div class="mch" id="mchd"></div>
+   <div class="mlb" id="mlk"></div><div class="mch" id="mchk"></div>
+   <div id="mdw" hidden><label id="lDy"></label><select id="dy" onchange="render()"></select></div>
+   <div hidden><label id="lMo"></label><select id="mo" onchange="render()"></select><label id="lMd"></label><select id="md" onchange="render()"></select></div>
+   <div class="msum" id="msum"></div>
+   <details id="mmore"><summary id="mmt"></summary>
+    <div class="grid" style="margin-top:8px"><div><label id="lFr"></label><input type="date" id="df" onchange="render()"></div><div><label id="lDt"></label><input type="date" id="dtt" onchange="render()"></div></div>
+    <div class="row"><button class="btn s" id="bTd" onclick="tdy()"></button><button class="btn s" id="bCl" onclick="cdr()"></button></div></details>
+   <div class="meta" id="mp"></div>
+   <div class="row" style="margin-top:6px"><button class="btn p" onclick="mrep()" id="bMr" style="flex:1"></button><span class="meta" id="mmsg"></span></div></div>
   <div class="card"><b id="tMl"></b><div class="tools"><input type="search" id="mq" oninput="render()" autocomplete="off"><select id="mfst" onchange="render()"></select></div><div id="ml"></div></div>
  </div>
+ <button id="mfab" class="fab" type="button" aria-label="+">+</button><div id="mbd"></div>
  <div id="ext" style="display:none"></div>
  <div id="gmt" style="display:none"></div>
  <div id="rcv" style="display:none">
@@ -342,8 +365,8 @@ async function add(){
  if(!c||!l){$("msg").textContent=t("need");return}
  if(!dsi.length){$("msg").textContent=t("needd");return}
  if(!db||role()==="n")return;
- try{await db.doc("findings/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,c,l,d:dsi[0],ds:dsi,s:+document.querySelector("input[name=s]:checked").value,ca:(document.querySelector("input[name=s]:checked").value==="0"?$("ica").value.trim():""),ps:await fit(imgs),src:$("isrc").value.trim(),t:$("idt").value?new Date($("idt").value+"T12:00:00").getTime():Date.now(),b:me})}catch(e){$("msg").textContent=t("ns");return}
-$("cm").value="";$("lo").value="";$("isrc").value="";$("idt").value="";$("ph").value="";$("ica").value="";document.querySelectorAll("input[name=dc]").forEach(i=>i.checked=false);imgs=[];pvr("pvs",imgs);$("msg").textContent=t(local?"okl":"ok");render();
+ try{await db.doc("findings/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,c,l,d:dsi[0],ds:dsi,s:+document.querySelector("input[name=s]:checked").value,ca:(document.querySelector("input[name=s]:checked").value==="0"?$("ica").value.trim():""),ps:await fit(imgs),t:$("idt").value?new Date($("idt").value+"T12:00:00").getTime():Date.now(),b:me})}catch(e){$("msg").textContent=t("ns");return}
+$("cm").value="";$("lo").value="";$("idt").value="";$("ph").value="";$("ica").value="";document.querySelectorAll("input[name=dc]").forEach(i=>i.checked=false);imgs=[];pvr("pvs",imgs);$("msg").textContent=t(local?"okl":"ok");render();
 }
 const dk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fl=()=>F.filter(x=>x.h===hot&&(dep<0||dsOf(x).includes(dep))&&mq(x,$("q").value.trim())&&($("fst").value===""||x.s===+$("fst").value)&&dk(x.t)===dk(Date.now()));
@@ -675,16 +698,38 @@ function gtprev(k,n){const [y,m]=k.split("-").map(Number),o=[];for(let i=n-1;i>=
 function gtstat(k){const l=AL2().filter(x=>x.h===hot&&xmk(x.t)===k),c=l.filter(x=>x.s===0).length,pu=l.filter(x=>x.s===2).length,rg=[0,1,2,3,4,5,6,7].reduce((n,d)=>n+grpOf(l.filter(x=>dsOf(x).includes(d))).gs.length,0);return{t:l.length,c,pu,o:l.length-c-pu,op:l.length-c,rc:rg}}
 function gtspark(a,col){const w=64,h=26,m=Math.max(...a),n=Math.min(...a),r=(m-n)||1,pt=a.map((v,i)=>[i*(w/(a.length-1)),h-2-(v-n)/r*(h-4)]),e=pt[pt.length-1];return `<svg viewBox="0 0 ${w} ${h}" style="width:64px;height:26px;flex:none;overflow:visible"><polyline fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" points="${pt.map(p=>p.join(",")).join(" ")}"/><circle cx="${e[0]}" cy="${e[1]}" r="3" fill="${col}"/></svg>`}
 function gttile(k,v,a,goodUp,col){const d=a[a.length-1]-a[a.length-2],cl=d===0?"#8a90a8":((d>0)===goodUp?"#1f8a5b":"#c0392b");return `<div style="background:var(--card);border:1px solid var(--bd,#e3e6ef);border-radius:14px;padding:12px;min-width:0"><div style="font-size:12.5px;opacity:.7">${k}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin:6px 0 4px"><b style="font-size:28px;line-height:1">${v}</b>${gtspark(a,col)}</div><div style="font-size:11.5px;font-weight:600;color:${cl}">${d===0?"—":(d>0?"▲ ":"▼ ")+Math.abs(d)} ${X2("عن الشهر اللي فات","vs last month")}</div></div>`}
-function gtdash(){const ks=gtprev(gtMo,6),S=ks.map(gtstat),c=S[S.length-1],p=c.t?Math.round(c.c/c.t*100):0,pc=x=>c.t?x/c.t*100:0,ex=EX.filter(x=>x.h===hot&&xmk(x.t)===gtMo).length,col=H[hot].replace(/&/g,"&amp;");
- return `<div style="background:linear-gradient(160deg,#091e57,#0d2a78);color:#fff;border-radius:16px;padding:18px 14px 16px;text-align:center"><div style="font-size:10.5px;letter-spacing:.2em;color:#c9ad7a;font-weight:600;direction:ltr">QUALITY &amp; FOOD SAFETY DEPARTMENT</div><div style="font-size:44px;font-weight:700;line-height:1.15;margin:8px 0 2px">${col}</div><div style="font-size:14px;color:#c3cbe6">${X2("لوحة المؤشرات","Dashboard")} · ${xmlab(gtMo)}</div></div>
+function gtdash(mo){mo=mo||gtMo;const ks=gtprev(mo,6),S=ks.map(gtstat),c=S[S.length-1],p=c.t?Math.round(c.c/c.t*100):0,pc=x=>c.t?x/c.t*100:0,ex=EX.filter(x=>x.h===hot&&xmk(x.t)===mo).length,col=H[hot].replace(/&/g,"&amp;");
+ return `<div style="background:linear-gradient(160deg,#091e57,#0d2a78);color:#fff;border-radius:16px;padding:18px 14px 16px;text-align:center"><div style="font-size:10.5px;letter-spacing:.2em;color:#c9ad7a;font-weight:600;direction:ltr">QUALITY &amp; FOOD SAFETY DEPARTMENT</div><div style="font-size:44px;font-weight:700;line-height:1.15;margin:8px 0 2px">${col}</div><div style="font-size:14px;color:#c3cbe6">${X2("لوحة المؤشرات","Dashboard")} · ${xmlab(mo)}</div></div>
  <div class="card" style="margin-top:-6px"><div style="display:flex;justify-content:space-between;align-items:flex-end"><div><div style="font-size:12.5px;opacity:.7">${X2("إجمالي الملاحظات","Total findings")}</div><b style="font-size:38px;line-height:1">${c.t}</b></div><div style="text-align:end"><div style="font-size:12.5px;opacity:.7">${X2("نسبة الإغلاق","Closure rate")}</div><b style="font-size:38px;line-height:1;color:#8b734b">${p}%</b></div></div>
  <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:14px 0 10px;background:var(--soft)"><i style="width:${pc(c.c)}%;background:#1f8a5b"></i><i style="width:${pc(c.pu)}%;background:#c27a12"></i><i style="width:${pc(c.o)}%;background:#c0392b"></i></div>
  <div style="display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px"><span>🟢 ${X2("مغلقة","Closed")} <b>${c.c}</b></span><span>🟠 ${X2("مشتريات","Purchasing")} <b>${c.pu}</b></span><span>🔴 ${X2("غير مغلقة","Not closed")} <b>${c.o}</b></span></div></div>
  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">${gttile(X2("إجمالي الشهر","Month total"),c.t,S.map(x=>x.t),false,"#8b734b")}${gttile(X2("مغلقة","Closed"),c.c,S.map(x=>x.c),true,"#1f8a5b")}${gttile(X2("مفتوحة","Open"),c.op,S.map(x=>x.op),false,"#c0392b")}${gttile(X2("متكررة","Recurring"),c.rc,S.map(x=>x.rc),false,"#c27a12")}</div>
  <div class="card" style="display:flex;justify-content:space-between;align-items:center"><span>${X2("ملاحظات التفتيش الخارجي هذا الشهر","External findings this month")}</span><b style="font-size:24px;color:#8b734b">${ex}</b></div>`}
 
+/* الرئيسية: نفس داشبورد المدير */
+function hdash(){const h=$("hd");if(!h)return;const mo=xmk(Date.now());if(!AL2().some(x=>x.h===hot)){h.innerHTML="";$("dov").hidden=false;return}$("dov").hidden=true;$("dtr").hidden=true;h.innerHTML=gtdash(mo)}
+
+/* التقرير الشهري: شرائح + نافذة إضافة */
+let mDay=false;
+function mchips(){const mo=$("mo"),md=$("md"),dy=$("dy");if(!mo||!md||!mo.options.length)return;
+ const ch=(sel,id,lab,lbId)=>{$(lbId).textContent=lab;$(id).innerHTML=[...sel.options].map(o=>`<button type="button" class="${o.value===sel.value?"on":""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("");[...$(id).children].forEach(b=>b.onclick=()=>{sel.value=b.dataset.v;if(sel!==dy){}render()})};
+ ch(mo,"mchm",X2("الشهر","Month"),"mlm");ch(md,"mchd",X2("القسم","Department"),"mld");
+ $("mlk").textContent=X2("المدة","Period");
+ const dayOn=mDay||!!dy.value;
+ $("mchk").innerHTML=`<button type="button" class="${dayOn?"":"on"}" id="mk1">${X2("كل الشهر","Whole month")}</button><button type="button" class="${dayOn?"on":""}" id="mk2">${X2("يوم معين","Specific day")}</button>`;
+ $("mk1").onclick=()=>{mDay=false;dy.value="";render()};
+ $("mk2").onclick=()=>{mDay=true;if(!dy.value&&dy.options.length>1)dy.value=dy.options[1].value;render()};
+ $("mdw").hidden=!dayOn;
+ const l=mlist(),c=l.filter(x=>x.s===0).length,cell=(n,t2)=>`<span><b>${n}</b>${t2}</span>`;
+ $("msum").innerHTML=cell(l.length,X2("الإجمالي","Total"))+cell(c,X2("مغلقة","Closed"))+cell(l.length-c,X2("غير مغلقة","Open"))+cell(l.length?Math.round(c/l.length*100)+"%":"0%",X2("الإغلاق","Closure"));
+ $("mmt").textContent=X2("خيارات أكثر (من → إلى)","More options (from → to)")}
+function mfopen(o){const f=$("mfc");if(!f)return;f.classList.toggle("open",o);$("mbd").classList.toggle("open",o)}
+{const f=$("mfab");if(f){f.onclick=()=>mfopen(true);$("mbd").onclick=()=>mfopen(false);$("mfx").onclick=()=>mfopen(false)}}
+addM=(f=>async function(){const r=await f.apply(this,arguments);if(!$("mc").value)mfopen(false);return r})(addM);
+function mshow(){const on=tab==="m";const f=$("mfab");if(f)f.style.display=on?"":"none";if(!on)mfopen(false)}
+
 /* ربط العرض */
-render=(f=>function(){f();try{xrender();gtrender()}catch(e){console.error("ext",e)}})(render);
+render=(f=>function(){f();try{xrender();gtrender();hdash();mchips();mshow()}catch(e){console.error("ext",e)}})(render);
 stb=(f=>function(k){f(k);try{xrender();gtrender()}catch(e){console.error("ext",e)}})(stb);
 
 const SB_URL="https://jledpcjcvuurfdnqkiqd.supabase.co",SB_KEY="sb_publishable_LXeG-ob6uNPAObQe7BZ7vA__I1n7jF7";
