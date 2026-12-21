@@ -126,6 +126,14 @@ details.card>summary::-webkit-details-marker{display:none}
 #mbd.open{display:block}
 #mfc{display:none}
 #mfc.open{display:block;position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;z-index:39;border-radius:20px 20px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+/* قائمة التقرير الشهري مضغوطة */
+#ml .it{display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:8px 0;font-size:13.5px}
+#ml .ph{flex:none;width:60px;margin:0}
+#ml .ph img{width:60px;height:60px;max-height:none;border-radius:8px}
+#ml .ph img:nth-child(n+2){display:none}
+#ml .it .m>div:nth-child(2){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#ml .it .meta{font-size:11.5px}
+#ml .it .row{margin-top:4px}
 
 </style>
 </head>
@@ -158,7 +166,7 @@ details.card>summary::-webkit-details-marker{display:none}
    <input type="file" accept="image/*" multiple id="ph"><div class="pvw" id="pvs"></div>
    <label id="lCm"></label><textarea id="cm"></textarea>
    <label id="lLo"></label><input type="text" id="lo">
-   <label id="lDt"></label><input type="date" id="idt">
+   <label id="lDt" hidden></label><input type="date" id="idt" hidden>
    <label id="lDe"></label><div class="st" id="de"></div>
    <label id="lSt"></label><div class="st" id="st"></div>
    <div id="icw" style="display:none"><label id="lIa"></label><textarea id="ica"></textarea></div>
@@ -258,7 +266,7 @@ function ui(){
 }
 const mk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 function mlist(){const d=+$("md").value,a=$("df").value,b=$("dtt").value,rg=a||b;return AL().filter(x=>x.h===hot&&(rg?((!a||dk(x.t)>=a)&&(!b||dk(x.t)<=b)):((($("mo").value==="all")||mk(x.t)===$("mo").value)&&(!$("dy").value||dk(x.t)===$("dy").value)))&&(d<0||dsOf(x).includes(d))).sort((x,y)=>x.d-y.d||x.t-y.t)}
-function mopts(){const cur=mk(Date.now()),ks=new Set([cur]);AL().filter(x=>x.h===hot).forEach(x=>ks.add(mk(x.t)));const arr=[...ks].sort().reverse(),sel=$("mo"),v=sel.value||cur,cnt=k=>AL().filter(x=>x.h===hot&&mk(x.t)===k).length;
+function mopts(){const cur=mk(Date.now()),ks=new Set([cur]);AL().filter(x=>x.h===hot).forEach(x=>ks.add(mk(x.t)));for(let q=1;q<=12;q++)ks.add(mk(new Date(new Date().getFullYear(),new Date().getMonth()-q,1).getTime()));const arr=[...ks].sort().reverse(),sel=$("mo"),v=sel.value||cur,cnt=k=>AL().filter(x=>x.h===hot&&mk(x.t)===k).length;
  const html=arr.map(k=>{const[y,m]=k.split("-");return `<option value="${k}">${fmt(new Date(+y,m-1,1),{month:"long",year:"numeric"})} (${cnt(k)})</option>`}).join("")+`<option value="all">${t("allm")} (${AL().filter(x=>x.h===hot).length})</option>`;
  if(sel.dataset.h!==html){sel.innerHTML=html;sel.dataset.h=html;sel.value=(arr.includes(v)||v==="all")?v:cur}}
 function dopts(){const sel=$("dy"),v=sel.value,mv=$("mo").value,d=+$("md").value,cnt={};AL().filter(x=>x.h===hot&&(mv==="all"||mk(x.t)===mv)&&(d<0||dsOf(x).includes(d))).forEach(x=>{const k=dk(x.t);cnt[k]=(cnt[k]||0)+1});
