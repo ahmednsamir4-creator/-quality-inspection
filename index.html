@@ -134,6 +134,19 @@ details.card>summary::-webkit-details-marker{display:none}
 #ml .it .m>div:nth-child(2){display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 #ml .it .meta{font-size:11.5px}
 #ml .it .row{margin-top:4px}
+/* جداول الأيام */
+#rmo,#mo{margin-top:2px}
+.dtw{border:1px solid var(--bd);border-radius:12px;max-height:300px;overflow-y:auto}
+.dt{width:100%;border-collapse:collapse;font-size:14px}
+.dt td{padding:8px 10px;border-top:1px solid var(--bd);vertical-align:middle}
+.dt tr:first-child td{border-top:0}
+.dt td:last-child{text-align:end;width:1%;white-space:nowrap}
+.dt .mu2{font-size:11.5px;color:var(--mu)}
+#rl .it{display:flex;flex-direction:row;align-items:flex-start;gap:10px;padding:8px 0;font-size:13.5px}
+#rl .ph{flex:none;width:60px;margin:0}
+#rl .ph img{width:60px;height:60px;max-height:none;border-radius:8px}
+#rl .ph img:nth-child(n+2){display:none}
+#rmore{margin-top:8px}#rmore summary{cursor:pointer;color:var(--pr);font-weight:600;font-size:14px}
 
 </style>
 </head>
@@ -194,12 +207,11 @@ details.card>summary::-webkit-details-marker{display:none}
    <div class="row" style="margin-top:14px"><button class="btn p" id="bMs" onclick="addM()"></button><span class="meta" id="mfmsg"></span></div>
   </div>
   <div class="card" id="mrc"><b id="tMr"></b>
-   <div class="mlb" id="mlm"></div><div class="mch" id="mchm"></div>
+   <div class="mlb" id="mlm"></div><div><label id="lMo" hidden></label><select id="mo" onchange="render()"></select></div>
    <div class="mlb" id="mld"></div><div class="mch" id="mchd"></div>
-   <div class="mlb" id="mlk"></div><div class="mch" id="mchk"></div>
-   <div id="mdw" hidden><label id="lDy"></label><select id="dy" onchange="render()"></select></div>
-   <div hidden><label id="lMo"></label><select id="mo" onchange="render()"></select><label id="lMd"></label><select id="md" onchange="render()"></select></div>
+   <div hidden><label id="lMd"></label><select id="md" onchange="render()"></select><label id="lDy"></label><select id="dy" onchange="render()"></select></div>
    <div class="msum" id="msum"></div>
+   <div class="mlb" id="mdl"></div><div id="mdays"></div>
    <details id="mmore"><summary id="mmt"></summary>
     <div class="grid" style="margin-top:8px"><div><label id="lFr"></label><input type="date" id="df" onchange="render()"></div><div><label id="lDt"></label><input type="date" id="dtt" onchange="render()"></div></div>
     <div class="row"><button class="btn s" id="bTd" onclick="tdy()"></button><button class="btn s" id="bCl" onclick="cdr()"></button></div></details>
@@ -219,8 +231,12 @@ details.card>summary::-webkit-details-marker{display:none}
    <label id="rlS"></label><input type="text" id="sgt">
    <div class="row" style="margin-top:14px"><button class="btn p" id="rsb" onclick="addR()"></button><span class="meta" id="rmsg"></span></div>
   </div>
-  <div class="card"><div class="top"><b id="rLs"></b><div class="row" style="margin:0"><button class="btn p s" id="rEx" onclick="rexp()"></button></div></div><div class="grid" style="margin-top:8px"><div><label id="rlF"></label><input type="date" id="rfd" onchange="render()"></div><div><label id="rlT"></label><input type="date" id="rtd" onchange="render()"></div></div>
-   <div class="row"><button class="btn s" id="rTd" onclick="rtoday()"></button><button class="btn s" id="rCl" onclick="rclear()"></button></div>
+  <div class="card" id="rmc"><b id="rmt"></b>
+   <div class="mlb" id="rml"></div><select id="rmo" onchange="render()"></select>
+   <div class="mlb" id="rdl"></div><div id="rdays"></div>
+   <div class="row" style="margin-top:10px"><button class="btn p" id="rmb" onclick="rmonth()" style="flex:1"></button></div></div>
+  <div class="card"><div class="top"><b id="rLs"></b><div class="row" style="margin:0"><button class="btn p s" id="rEx" onclick="rexp()"></button></div></div><details id="rmore"><summary id="rmm"></summary><div class="grid" style="margin-top:8px"><div><label id="rlF"></label><input type="date" id="rfd" onchange="render()"></div><div><label id="rlT"></label><input type="date" id="rtd" onchange="render()"></div></div>
+   <div class="row"><button class="btn s" id="rTd" onclick="rtoday()"></button><button class="btn s" id="rCl" onclick="rclear()"></button></div></details>
    <div id="rl"></div></div>
  </div>
 </main>
@@ -291,7 +307,7 @@ async function addR(){const co=$("rco").value.trim(),pr=$("rpr").value.trim();
 function rmr(i){cf(t("cf"),()=>db.doc("receipts/"+i).delete().catch(()=>{}))}
 const rdt=x=>esc(fmt(new Date(x.t),{weekday:"long",year:"numeric",month:"short",day:"numeric"}));
 function ritem(x){const a=pl(x);return `<div style="border:1px solid #9bb;border-radius:8px;padding:10px;margin-bottom:12px"><table style="width:100%;border-collapse:collapse;font-size:14px">${prow(t("rco"),esc(x.co))}${prow(t("rpr"),esc(x.pr))}${prow(t("rrj"),esc(x.rj)||"—")}${prow(t("dtl"),rdt(x))}${prow(t("by"),esc(nm(x.b)))}${x.sg?prow(t("rsg"),sgh(x,true)):""}</table>${a.length?`<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px">${a.map(u=>`<img src="${u}" style="width:${a.length>1?345:340}px;height:${a.length>1?250:255}px;object-fit:cover;border-radius:6px">`).join("")}</div>`:""}</div>`}
-const rlist=()=>RC.filter(x=>x.h===hot&&(!$("rfd").value||dk(x.t)>=$("rfd").value)&&(!$("rtd").value||dk(x.t)<=$("rtd").value)).sort((a,b)=>a.t-b.t);
+const rlist=()=>RC.filter(x=>x.h===hot&&(!$("rmo")||!$("rmo").value||mk(x.t)===$("rmo").value)&&(!$("rfd").value||dk(x.t)>=$("rfd").value)&&(!$("rtd").value||dk(x.t)<=$("rtd").value)).sort((a,b)=>a.t-b.t);
 function rtoday(){$("rfd").value=$("rtd").value=dk(Date.now());render()}
 function rclear(){$("rfd").value="";$("rtd").value="";render()}
 function rexp(){const l=rlist(),a=$("rfd").value,b=$("rtd").value,r=(a||b)?` · ${a||"..."} → ${b||"..."}`:"";return mkpdf(l,`${t("rrp")}${r} · ${t("cnt")}: ${l.length}`,"Receiving-"+((a||b)?`${a||"start"}_${b||"end"}`:new Date().toISOString().slice(0,10)),x=>x.map(ritem).join("")||`<div>${t("rnone")}</div>`)}
@@ -605,7 +621,7 @@ const ARL=()=>L==="ar",X2=(a,e)=>L==="ar"?a:e;
 const xmk=ts=>{const d=new Date(ts);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")};
 const xmlab=k=>{const[y,m]=k.split("-");return fmt(new Date(+y,m-1,1),{month:"long",year:"numeric"})};
 const STC=["#1f8a4c","#c93a3a","#b8720a"],NAVY="#091e57",GOLD="#8b734b";
-let exSrc="E-Cristal",exMo="",gtMo="";
+let exSrc="E-Cristal",exMo="",gtMo="",exTy="",XM=[];const XT=["Food","Room","Aqua","Pool"],tyLab=k=>k||X2("غير محدد","Unspecified"),tyOpts=(v,all)=>(all?`<option value="">${X2("كل الأنواع","All types")}</option>`:"")+XT.map(k=>`<option value="${k}" ${k===v?"selected":""}>${k}</option>`).join(""),xsid=()=>"meta_"+[hot,exSrc,exMo,exTy||"all"].join("_").replace(/[^A-Za-z0-9_-]+/g,"_"),xscore=()=>{const m=XM.find(q=>q.h===hot&&q.src===exSrc&&q.mo===exMo&&(q.ty||"")===exTy);return m&&m.score!=null?m.score:null};
 
 /* جدول ملاحظات مختصر (صفوف في مجموعات من 8 ليتقسّم PDF بشكل سليم) */
 function mtbl(z,pl){
@@ -629,19 +645,25 @@ const pills=r=>`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6p
 const bigname=(n,sub)=>`<div style="text-align:center;font-size:46px;font-weight:700;color:${NAVY};margin:8px 0 2px;line-height:1.25">${esc(n)}</div><div style="text-align:center;font-size:14px;color:#556;margin-bottom:12px">${esc(sub)}</div>`;
 
 /* ===== التفتيش الخارجي ===== */
-const xlist=()=>EX.filter(x=>x.h===hot&&x.src===exSrc&&xmk(x.t)===exMo);
-function xsources(){return[...new Set(["E-Cristal","Intertek",...EX.map(x=>x.src).filter(Boolean)])]}
+const xlist=()=>EX.filter(x=>x.h===hot&&x.src===exSrc&&xmk(x.t)===exMo&&(!exTy||x.ty===exTy));
+function xsources(){return[...new Set(["E-Cristal",...EX.map(x=>x.src).filter(Boolean)])]}
 function xmonths(){const s=new Set([xmk(Date.now()),...EX.filter(x=>x.h===hot).map(x=>xmk(x.t))]);return[...s].sort().reverse()}
 function xinit(box){
  const ar=ARL();box.dataset.i=L;
  box.innerHTML=`<div class="card"><b>${X2("إضافة ملاحظة جهة خارجية","Add external finding")}</b>
  <label>${X2("الجهة","Body")}</label><select id="xsrc"></select><input type="text" id="xnew" placeholder="${X2("اسم الجهة الجديدة","New body name")}" style="display:none;margin-top:6px">
+ <label>${X2("نوع التفتيش","Inspection type")}</label><select id="xty">${tyOpts("")}</select>
  <label>${X2("الملاحظة","Finding")}</label><textarea id="xtx"></textarea>
  <label>${X2("القسم المسؤول","Responsible department")}</label><select id="xdp">${t("d").map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select>
  <label>${X2("الحالة","Status")}</label><select id="xst">${t("s").map((n,i)=>`<option value="${i}">${n}</option>`).join("")}</select>
  <div class="row" style="margin-top:14px"><button class="btn p" id="xadd">${X2("حفظ","Save")}</button><span class="meta" id="xmsg"></span></div></div>
  <div class="card"><div class="top"><b id="xlt"></b><button class="btn p s" id="xpdf">${X2("تقرير PDF","PDF report")}</button></div>
- <label>${X2("الشهر","Month")}</label><select id="xmo"></select><div id="xl" style="margin-top:8px"></div></div>`;
+ <label>${X2("الشهر","Month")}</label><select id="xmo"></select>
+ <label>${X2("نوع التفتيش","Inspection type")}</label><select id="xfty">${tyOpts(exTy,true)}</select>
+ <label>${X2("نسبة التفتيش % (تظهر في التقرير)","Inspection score % (shown in report)")}</label><input type="number" id="xsc" min="0" max="100" step="0.1" inputmode="decimal" placeholder="0 - 100"><span class="meta" id="xscm"></span>
+ <div id="xl" style="margin-top:8px"></div></div>`;
+ $("xfty").onchange=()=>{exTy=$("xfty").value;render()};
+ $("xsc").onchange=async()=>{const v=$("xsc").value.trim();const n=v===""?null:Math.max(0,Math.min(100,+v));try{await db.doc("external/"+xsid()).set({meta:true,h:hot,src:exSrc,mo:exMo,ty:exTy,score:n,t:Date.now(),b:me});$("xscm").textContent=t("ok");setTimeout(()=>{const m=$("xscm");if(m)m.textContent=""},2000)}catch(e){$("xscm").textContent=t("ns")}};
  $("xsrc").onchange=()=>{exSrc=$("xsrc").value;$("xnew").style.display=exSrc==="+"?"":"none";if(exSrc!=="+")render()};
  $("xmo").onchange=()=>{exMo=$("xmo").value;render()};
  $("xadd").onclick=xadd;$("xpdf").onclick=xpdf}
@@ -649,7 +671,7 @@ async function xadd(){
  const tx=$("xtx").value.trim();let src=$("xsrc").value;if(src==="+")src=$("xnew").value.trim();
  if(!tx||!src){$("xmsg").textContent=X2("اكتب الملاحظة والجهة","Enter the finding and body");return}
  const dp=+$("xdp").value;
- try{await db.doc("external/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,src,c:tx,d:dp,ds:[dp],s:+$("xst").value,t:Date.now(),b:me,cr:Date.now()})}catch(e){$("xmsg").textContent=t("ns");return}
+ try{await db.doc("external/"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)).set({h:hot,src,ty:$("xty").value,c:tx,d:dp,ds:[dp],s:+$("xst").value,t:Date.now(),b:me,cr:Date.now()})}catch(e){$("xmsg").textContent=t("ns");return}
  $("xtx").value="";exSrc=src;exMo=xmk(Date.now());$("xmsg").textContent=t("ok");setTimeout(()=>{const m=$("xmsg");if(m)m.textContent=""},2500);render()}
 function xrender(){
  const box=$("ext");if(!box||tab!=="x"&&box.dataset.i)return;
@@ -659,22 +681,28 @@ function xrender(){
  const ms=xmonths();if(!exMo||!ms.includes(exMo))exMo=ms[0];
  const mh=ms.join("|"),mo=$("xmo");if(mo.dataset.h!==mh){mo.dataset.h=mh;mo.innerHTML=ms.map(k=>`<option value="${k}">${xmlab(k)}</option>`).join("")}mo.value=exMo;
  const l=xlist().sort((a,b)=>b.t-a.t);$("xlt").textContent=`${exSrc==="+"?"":exSrc} (${l.length})`;
+ {const sc=$("xsc");if(sc&&document.activeElement!==sc){const v=xscore();sc.value=v==null?"":v}const f=$("xfty");if(f&&f.value!==exTy)f.value=exTy}
  const mine=x=>role()==="a"||x.b===me;
- $("xl").innerHTML=l.length?l.map(x=>`<div class="it"><div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(t("d")[x.d]||"")}</b></div><div>${esc(x.c)}</div><div class="meta">${fmt(new Date(x.t),{day:"numeric",month:"short",year:"numeric"})} · ${t("by")}: ${esc(nm(x.b))}</div>${mine(x)?`<div class="row"><select onchange="xset('${x.i}',this.value)">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select><button class="btn s" onclick="xed('${x.i}')">${t("edb")}</button><button class="btn s" onclick="xdel('${x.i}')">${X2("حذف","Delete")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${X2("لا توجد ملاحظات لهذه الجهة في هذا الشهر","No findings for this body this month")}</div>`}
+ $("xl").innerHTML=l.length?l.map(x=>`<div class="it"><div class="m"><div><span class="tag ${SK[x.s]}">${t("s")[x.s]}</span><b>${esc(t("d")[x.d]||"")}</b>${x.ty?` <span class="meta">· ${esc(x.ty)}</span>`:""}</div><div>${esc(x.c)}</div><div class="meta">${fmt(new Date(x.t),{day:"numeric",month:"short",year:"numeric"})} · ${t("by")}: ${esc(nm(x.b))}</div>${mine(x)?`<div class="row"><select onchange="xset('${x.i}',this.value)">${t("s").map((n,i)=>`<option value="${i}" ${i===x.s?"selected":""}>${n}</option>`).join("")}</select><button class="btn s" onclick="xed('${x.i}')">${t("edb")}</button><button class="btn s" onclick="xdel('${x.i}')">${X2("حذف","Delete")}</button></div>`:""}</div></div>`).join(""):`<div class="emp">${X2("لا توجد ملاحظات لهذه الجهة في هذا الشهر","No findings for this body this month")}</div>`}
 function xset(i,v){db.doc("external/"+i).update({s:+v}).catch(()=>toast(t("ns")))}
 function xdel(i){if(!confirm(X2("حذف الملاحظة؟","Delete this finding?")))return;db.doc("external/"+i).delete().catch(()=>toast(t("ns")))}
 function xed(i){const x=EX.find(y=>y.i===i);if(!x)return;let b=$("cfb");if(b)b.remove();b=document.createElement("div");b.id="cfb";
  b.style.cssText="position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:30;padding:14px;overflow:auto";
  const dv=new Date(x.t),dstr=dv.getFullYear()+"-"+String(dv.getMonth()+1).padStart(2,"0")+"-"+String(dv.getDate()).padStart(2,"0");
- b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto"><div style="font-weight:700;margin-bottom:10px">${t("edT")}</div><label>${X2("الملاحظة","Finding")}</label><textarea id="xe1" rows="4" style="width:100%"></textarea><label>${X2("القسم المسؤول","Department")}</label><select id="xe2" style="width:100%">${t("d").map((n,q)=>`<option value="${q}" ${q===x.d?"selected":""}>${n}</option>`).join("")}</select><label>${X2("التاريخ","Date")}</label><input type="date" id="xe3" style="width:100%" value="${dstr}"><div id="xem" class="meta" style="color:#c93a3a"></div><div class="row" style="margin-top:12px"><button class="btn p" id="xey">${t("sv")}</button><button class="btn" id="xen">${t("cancel")}</button></div></div>`;
+ b.innerHTML=`<div style="background:var(--card);color:var(--tx);border-radius:14px;padding:16px;width:100%;max-width:420px;max-height:92vh;overflow:auto"><div style="font-weight:700;margin-bottom:10px">${t("edT")}</div><label>${X2("الملاحظة","Finding")}</label><textarea id="xe1" rows="4" style="width:100%"></textarea><label>${X2("القسم المسؤول","Department")}</label><select id="xe2" style="width:100%">${t("d").map((n,q)=>`<option value="${q}" ${q===x.d?"selected":""}>${n}</option>`).join("")}</select><label>${X2("نوع التفتيش","Inspection type")}</label><select id="xe4" style="width:100%"><option value="">${X2("غير محدد","Unspecified")}</option>${XT.map(k=>`<option value="${k}" ${k===x.ty?"selected":""}>${k}</option>`).join("")}</select><label>${X2("التاريخ","Date")}</label><input type="date" id="xe3" style="width:100%" value="${dstr}"><div id="xem" class="meta" style="color:#c93a3a"></div><div class="row" style="margin-top:12px"><button class="btn p" id="xey">${t("sv")}</button><button class="btn" id="xen">${t("cancel")}</button></div></div>`;
  document.body.appendChild(b);$("xe1").value=x.c||"";$("xen").onclick=()=>b.remove();
  $("xey").onclick=()=>{const c=$("xe1").value.trim(),d=+$("xe2").value,dt=$("xe3").value;if(!c){$("xem").textContent=t("need");return}
-  db.doc("external/"+i).update({c,d,ds:[d],t:dt?new Date(dt+"T12:00:00").getTime():x.t}).then(()=>b.remove()).catch(()=>{$("xem").textContent=t("ns")})}}
-function xbf(a,src,mo){
- const r=[0,1,2,3,4,5,6,7].map(k=>({k,z:a.filter(x=>dsOf(x).includes(k))}));
- return bigname(src,xmlab(mo))+sumCards(a)+`<div style="font-weight:700;margin-bottom:5px">${t("sm")}</div>`+pills(r)+(r.filter(q=>q.z.length).map(q=>dhead(t("d")[q.k],q.z.length)+grpHTML(q.z,false)).join("")||`<div>${t("none")}</div>`)}
+  db.doc("external/"+i).update({c,d,ds:[d],ty:$("xe4").value,t:dt?new Date(dt+"T12:00:00").getTime():x.t}).then(()=>b.remove()).catch(()=>{$("xem").textContent=t("ns")})}}
+function xbf(a,src,mo,ty,sc){
+ const r=[0,1,2,3,4,5,6,7].map(k=>({k,z:a.filter(x=>dsOf(x).includes(k))})),tb=z=>z.map(q=>dhead(t("d")[q.k],q.z.length)+grpHTML(q.z,false)).join("");
+ const circ=sc==null?"":`<div style="text-align:center;margin:4px 0 14px"><div style="display:inline-block;width:136px;height:136px;box-sizing:border-box;border:9px solid #8b734b;border-radius:50%;text-align:center;line-height:118px;font-size:32px;font-weight:700;color:${NAVY}">${sc}%</div><div style="font-size:13px;color:#556;margin-top:4px">${X2("نسبة التفتيش","Inspection score")}</div></div>`;
+ const head=ty?bigname(ty,`${src} · ${xmlab(mo)}`):bigname(src,xmlab(mo));
+ let body;
+ if(ty)body=tb(r.filter(q=>q.z.length));
+ else{const ks=[...new Set(a.map(x=>x.ty||""))];body=ks.map(k=>{const z=a.filter(x=>(x.ty||"")===k);return`<div style="text-align:center;font-size:34px;font-weight:700;color:${NAVY};margin:20px 0 6px">${esc(tyLab(k))}</div>`+tb([0,1,2,3,4,5,6,7].map(d=>({k:d,z:z.filter(x=>dsOf(x).includes(d))})).filter(q=>q.z.length))}).join("")}
+ return head+circ+sumCards(a)+`<div style="font-weight:700;margin-bottom:5px">${t("sm")}</div>`+pills(r)+(body||`<div>${t("none")}</div>`)}
 function xpdf(){const l=xlist().sort((a,b)=>a.t-b.t);if(!l.length){toast(X2("لا توجد ملاحظات","No findings"));return}
- const src=exSrc,mo=exMo;return mkpdf(l,`${src} · ${xmlab(mo)}`,`${src.replace(/[^A-Za-z0-9]+/g,"")||"External"}-${mo}`,a=>xbf(a,src,mo),X2("تقرير التفتيش الخارجي","External inspection report"))}
+ const src=exSrc,mo=exMo,ty=exTy,sc=xscore();return mkpdf(l,`${src} · ${xmlab(mo)}${ty?" · "+ty:""}`,`${src.replace(/[^A-Za-z0-9]+/g,"")||"External"}-${mo}${ty?"-"+ty:""}`,a=>xbf(a,src,mo,ty,sc),X2("تقرير التفتيش الخارجي","External inspection report"))}
 
 /* ===== المدير العام ===== */
 const AL2=()=>F.map(x=>({...x,_k:"f"})).concat(MR.map(x=>({...x,_k:"m"})));
@@ -693,7 +721,7 @@ function gtrender(){
  $("gtb").innerHTML=gtdash()+`<div class="card"><b>${X2("أكثر الأقسام ملاحظات","Departments by findings")} (${d.l.length})</b>${d.dp.length?d.dp.map(q=>`<div style="margin-top:8px"><div style="display:flex;justify-content:space-between"><span>${t("d")[q.k]}</span><b>${q.z.length}</b></div><div style="height:8px;background:var(--soft);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${q.z.length/mx*100}%;background:var(--pr)"></i></div></div>`).join(""):`<div class="emp">${t("none")}</div>`}</div>
  <div class="card"><b>${X2("الملاحظات المتكررة","Recurring findings")}</b>${d.rec.length?d.rec.map(g=>`<div class="meta" style="margin-top:6px"><b>${t("d")[g.k]}</b> · ${L==="ar"?TH[g.th].a:TH[g.th].e} × ${g.n}</div>`).join(""):`<div class="emp">${X2("لا يوجد تكرار","No repeats")}</div>`}</div>
  <div class="card"><b>${X2("التفتيش الخارجي","External inspection")}</b>${d.bs.length?d.bs.map(b=>`<div class="row" style="justify-content:space-between;align-items:center;margin-top:8px"><span>${esc(b.n)} · <b>${b.c}</b></span><button class="btn s" onclick="gtext('${esc(b.n).replace(/'/g,"")}')">PDF</button></div>`).join(""):`<div class="emp">${X2("لا توجد ملاحظات خارجية هذا الشهر","No external findings this month")}</div>`}</div>`}
-function gtext(n){const src=xsources().find(s=>s.replace(/'/g,"")===n)||n;exSrc=src;exMo=gtMo;xpdf()}
+function gtext(n){const src=xsources().find(s=>s.replace(/'/g,"")===n)||n;exSrc=src;exMo=gtMo;exTy="";xpdf()}
 function gtpdf(){const d=gtdata();if(!d.l.length&&!d.ex.length){toast(t("none"));return}const mo=gtMo;
  const bf=()=>bigname(X2("تقرير المدير العام","General Manager report"),xmlab(mo))+sumCards(d.l)+`<div style="font-weight:700;margin-bottom:5px">${X2("أكثر الأقسام ملاحظات","Top departments")}</div>`+pills(d.dp)
   +d.dp.map(q=>dhead(t("d")[q.k],q.z.length)+grpHTML(q.z)).join("")
@@ -718,26 +746,38 @@ function gtdash(mo){mo=mo||gtMo;const ks=gtprev(mo,6),S=ks.map(gtstat),c=S[S.len
 function hdash(){const h=$("hd");if(!h)return;const mo=xmk(Date.now());if(!AL2().some(x=>x.h===hot)){h.innerHTML="";$("dov").hidden=false;return}$("dov").hidden=true;$("dtr").hidden=true;h.innerHTML=gtdash(mo)}
 
 /* التقرير الشهري: شرائح + نافذة إضافة */
-let mDay=false;
-function mchips(){const mo=$("mo"),md=$("md"),dy=$("dy");if(!mo||!md||!mo.options.length)return;
- const ch=(sel,id,lab,lbId)=>{$(lbId).textContent=lab;$(id).innerHTML=[...sel.options].map(o=>`<button type="button" class="${o.value===sel.value?"on":""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("");[...$(id).children].forEach(b=>b.onclick=()=>{sel.value=b.dataset.v;if(sel!==dy){}render()})};
- ch(mo,"mchm",X2("الشهر","Month"),"mlm");ch(md,"mchd",X2("القسم","Department"),"mld");
- $("mlk").textContent=X2("المدة","Period");
- const dayOn=mDay||!!dy.value;
- $("mchk").innerHTML=`<button type="button" class="${dayOn?"":"on"}" id="mk1">${X2("كل الشهر","Whole month")}</button><button type="button" class="${dayOn?"on":""}" id="mk2">${X2("يوم معين","Specific day")}</button>`;
- $("mk1").onclick=()=>{mDay=false;dy.value="";render()};
- $("mk2").onclick=()=>{mDay=true;if(!dy.value&&dy.options.length>1)dy.value=dy.options[1].value;render()};
- $("mdw").hidden=!dayOn;
- const l=mlist(),c=l.filter(x=>x.s===0).length,cell=(n,t2)=>`<span><b>${n}</b>${t2}</span>`;
+const dayLab=k=>fmt(new Date(k+"T12:00:00"),{weekday:"long",day:"numeric",month:"short"});
+const dtab=(rows,fn,extra)=>rows.length?`<div class="dtw"><table class="dt"><tbody>${rows.map(r=>`<tr><td>${esc(dayLab(r.k))}</td><td><b>${r.n}</b>${extra?` <span class="mu2">${extra(r)}</span>`:""}</td><td><button type="button" class="btn s" onclick="${fn}('${r.k}')">${X2("طباعة","Print")}</button></td></tr>`).join("")}</tbody></table></div>`:`<div class="meta">${X2("لا توجد ملاحظات في الشهر ده","No findings this month")}</div>`;
+const dgroup=l=>{const m={};l.forEach(x=>{const k=dk(x.t);(m[k]=m[k]||[]).push(x)});return Object.keys(m).sort().reverse().map(k=>({k,n:m[k].length,c:m[k].filter(x=>x.s===0).length,o:m[k].filter(x=>x.s!==0).length}))};
+function mchips(){const md=$("md"),dy=$("dy");if(!md||!md.options.length)return;
+ $("mlm").textContent=X2("الشهر","Month");$("mld").textContent=X2("القسم","Department");$("mdl").textContent=X2("أيام الشهر (اضغط طباعة لأي يوم)","Month days (tap Print for any day)");
+ $("mchd").innerHTML=[...md.options].map(o=>`<button type="button" class="${o.value===md.value?"on":""}" data-v="${esc(o.value)}">${esc(o.textContent)}</button>`).join("");
+ [...$("mchd").children].forEach(b=>b.onclick=()=>{md.value=b.dataset.v;render()});
+ const sv=dy.value;dy.value="";const l=mlist();dy.value=sv;
+ const c=l.filter(x=>x.s===0).length,cell=(n,t2)=>`<span><b>${n}</b>${t2}</span>`;
  $("msum").innerHTML=cell(l.length,X2("الإجمالي","Total"))+cell(c,X2("مغلقة","Closed"))+cell(l.length-c,X2("غير مغلقة","Open"))+cell(l.length?Math.round(c/l.length*100)+"%":"0%",X2("الإغلاق","Closure"));
+ $("mdays").innerHTML=dtab(dgroup(l),"mpd",r=>`${r.c} ${X2("مغلقة","closed")} · ${r.o} ${X2("مفتوحة","open")}`);
  $("mmt").textContent=X2("خيارات أكثر (من → إلى)","More options (from → to)")}
+function mpd(k){const dy=$("dy"),v=dy.value;if(![...dy.options].some(o=>o.value===k))dy.add(new Option(k,k));dy.value=k;const r=mrep();dy.value=v;return r}
+function rchips(){const m=$("rmo");if(!m)return;
+ const keys=new Set();RC.filter(x=>x.h===hot).forEach(x=>keys.add(mk(x.t)));const n=new Date();for(let q=0;q<12;q++)keys.add(mk(new Date(n.getFullYear(),n.getMonth()-q,1).getTime()));
+ const prev=window._rmo===undefined?mk(Date.now()):m.value;
+ m.innerHTML=`<option value="">${X2("كل الشهور","All months")}</option>`+[...keys].sort().reverse().map(k=>{const c=RC.filter(x=>x.h===hot&&mk(x.t)===k).length;return`<option value="${k}">${xmlab(k)} (${c})</option>`}).join("");
+ if(window._rmo===undefined){window._rmo=1;m.value=prev}else m.value=prev;
+ $("rmt").textContent=X2("تقارير الاستلام","Receiving reports");$("rml").textContent=X2("الشهر","Month");$("rdl").textContent=X2("أيام الشهر (اضغط طباعة لأي يوم)","Month days (tap Print for any day)");
+ $("rmb").textContent=X2("طباعة الشهر كامل","Print whole month");$("rmm").textContent=X2("خيارات أكثر (من → إلى)","More options (from → to)");
+ const sf=$("rfd").value,st=$("rtd").value;$("rfd").value=$("rtd").value="";const l=rlist();$("rfd").value=sf;$("rtd").value=st;
+ $("rdays").innerHTML=dtab(dgroup(l).map(r=>({k:r.k,n:r.n})),"rpd")}
+function rwith(a,b){const sf=$("rfd").value,st=$("rtd").value;$("rfd").value=a;$("rtd").value=b;const r=rexp();$("rfd").value=sf;$("rtd").value=st;return r}
+function rpd(k){return rwith(k,k)}
+function rmonth(){const m=$("rmo").value;return m?rwith(m+"-01",m+"-31"):rwith("","")}
 function mfopen(o){const f=$("mfc");if(!f)return;f.classList.toggle("open",o);$("mbd").classList.toggle("open",o)}
 {const f=$("mfab");if(f){f.onclick=()=>mfopen(true);$("mbd").onclick=()=>mfopen(false);$("mfx").onclick=()=>mfopen(false)}}
 addM=(f=>async function(){const r=await f.apply(this,arguments);if(!$("mc").value)mfopen(false);return r})(addM);
 function mshow(){const on=tab==="m";const f=$("mfab");if(f)f.style.display=on?"":"none";if(!on)mfopen(false)}
 
 /* ربط العرض */
-render=(f=>function(){f();try{xrender();gtrender();hdash();mchips();mshow()}catch(e){console.error("ext",e)}})(render);
+render=(f=>function(){f();try{xrender();gtrender();hdash();mchips();rchips();mshow()}catch(e){console.error("ext",e)}})(render);
 stb=(f=>function(k){f(k);try{xrender();gtrender()}catch(e){console.error("ext",e)}})(stb);
 
 const SB_URL="https://jledpcjcvuurfdnqkiqd.supabase.co",SB_KEY="sb_publishable_LXeG-ob6uNPAObQe7BZ7vA__I1n7jF7";
@@ -867,7 +907,7 @@ async function init(){
  db.collection("findings").onSnapshot(s=>{ready=true;F=s.docs.map(d=>({i:d.id,...d.data()}));render()});
  db.collection("receipts").onSnapshot(s=>{RC=s.docs.map(d=>({i:d.id,...d.data()}));render()});
  db.collection("monthly").onSnapshot(s=>{MR=s.docs.map(d=>({i:d.id,...d.data()}));render()});
-db.collection("external").onSnapshot(s=>{EX=s.docs.map(d=>({i:d.id,...d.data()}));render()});
+db.collection("external").onSnapshot(s=>{const a=s.docs.map(d=>({i:d.id,...d.data()}));EX=a.filter(x=>!x.meta);XM=a.filter(x=>x.meta);render()});
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  if(!window.supabase){booted=true;render();return}
  try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){booted=true;render();return}
