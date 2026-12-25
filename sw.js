@@ -1,5 +1,5 @@
 /* InspectionSync service worker — v21 */
-const V = "insp-v21-2026-12-25-final";
+const V = "insp-v21-2026-12-25-nav2";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "apple-touch-icon.png"];
 const LIBS = [
   "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js",
